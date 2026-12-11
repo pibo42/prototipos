@@ -1,0 +1,18 @@
+# Segredos e variáveis de ambiente (nunca subir para repositório público)
+.env
+.env.*
+
+# Arquivos de sistema do Windows e macOS
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Dependências e mídias pesadas/temporárias
+node_modules/
+*.log
+*.mp4
+*.mov
+*.zip
+
+# Configurações locais de agentes
+.rooignore
