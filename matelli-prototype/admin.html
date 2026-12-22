@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark" data-christmas="false">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0B0D0F">
+
+  <title>Painel de Estoque | Matelli Motors</title>
+  <!-- Segurança SEO: impede mecanismos de busca de indexar a área restrita -->
+  <meta name="robots" content="noindex, nofollow, noarchive">
+
+  <!-- Fontes de Alta Performance -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
+    rel="stylesheet"
+  >
+
+  <!-- Camada de Estilos Modular (reaproveita tokens/base/components + layout exclusivo do Admin) -->
+  <link rel="stylesheet" href="./src/presentation/styles/tokens.css">
+  <link rel="stylesheet" href="./src/presentation/styles/base.css">
+  <link rel="stylesheet" href="./src/presentation/styles/components.css">
+  <link rel="stylesheet" href="./src/presentation/styles/admin.css">
+</head>
+<body>
+  <a href="#admin-main-content" class="skip-link">Pular para o painel</a>
+
+  <!-- =======================================================================
+       1. TELA DE AUTENTICAÇÃO (LOGIN SUPABASE AUTH)
+       ======================================================================= -->
+  <main id="admin-auth-screen" class="admin-auth-screen">
+    <section class="admin-auth-card" aria-labelledby="admin-login-heading">
+      <div class="admin-auth-card__head">
+        <svg class="brand-lockup__shield" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+          <circle cx="60" cy="60" r="56" fill="#07090B" stroke="#232A35" stroke-width="3"></circle>
+          <path d="M26 30 C48 21 72 21 94 30" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round"></path>
+          <path d="M26 30 V66 C26 84 41 96 60 103" stroke="#1C6BBA" stroke-width="3.6" stroke-linecap="round"></path>
+          <path d="M94 30 V66 C94 84 79 96 60 103" stroke="#EAB308" stroke-width="3.6" stroke-linecap="round"></path>
+          <path d="M40 78 V41 L60 63 L80 41 V78" stroke="#FFFFFF" stroke-width="7.5" stroke-linecap="square"></path>
+          <path d="M47 64 L60 78 L73 64" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="square"></path>
+        </svg>
+
+        <span class="eyebrow">ACESSO RESTRITO • ESTOQUE</span>
+        <h1 id="admin-login-heading" class="admin-auth-card__title">Painel Matelli Motors</h1>
+        <p class="admin-auth-card__subtitle">
+          Entre com sua conta administrativa do Supabase para gerenciar valores, quilometragem,
+          status e fotos do showroom.
+        </p>
+      </div>
+
+      <form id="admin-login-form" class="admin-auth-form" novalidate>
+        <div class="form-field">
+          <label for="login-email" class="form-label">E-mail administrativo</label>
+          <input
+            type="email"
+            id="login-email"
+            class="form-input"
+            placeholder="admin@matellimotors.com.br"
+            autocomplete="username"
+            required
+          >
+        </div>
+
+        <div class="form-field">
+          <label for="login-password" class="form-label">Senha</label>
+          <input
+            type="password"
+            id="login-password"
+            class="form-input"
+            placeholder="••••••••"
+            autocomplete="current-password"
+            required
+          >
+        </div>
+
+        <p id="login-error" class="form-error" role="alert" hidden></p>
+
+        <button type="submit" id="login-submit-btn" class="btn btn--primary btn--block">
+          Entrar no Painel
+        </button>
+      </form>
+
+      <!-- Exibido somente se o Supabase ainda não tiver sido preenchido em site.config.js -->
+      <div id="admin-demo-notice" class="admin-auth-notice" hidden>
+        <p style="margin-bottom: 10px;">
+          <strong>Supabase ainda não conectado:</strong> preencha <code>URL</code> e
+          <code>ANON_KEY</code> em <code>src/config/site.config.js</code> para ativar login e gravação real.
+        </p>
+        <button type="button" id="admin-enter-demo-btn" class="btn btn--secondary btn--sm btn--block">
+          Visualizar Painel em Modo Demonstração
+        </button>
+      </div>
+
+      <div class="admin-auth-card__footer">
+        <a href="./index.html" class="footer-link">← Voltar ao site público</a>
+        <button
+          type="button"
+          class="theme-toggle-btn"
+          data-theme-toggle
+          aria-pressed="false"
+          aria-label="Alternar para modo claro"
+        >
+          <svg class="theme-icon-svg theme-icon-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.5" stroke="currentColor" stroke-width="2"></circle>
+            <path
+              d="M12 2.5V5M12 19V21.5M4.9 4.9L6.7 6.7M17.3 17.3L19.1 19.1M2.5 12H5M19 12H21.5M4.9 19.1L6.7 17.3M17.3 6.7L19.1 4.9"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            ></path>
+          </svg>
+          <svg class="theme-icon-svg theme-icon-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M20.2 14.5A8.2 8.2 0 0 1 9.5 3.8a8.4 8.4 0 1 0 10.7 10.7Z"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ></path>
+          </svg>
+          <span data-theme-label>Claro</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- =======================================================================
+       2. SHELL EXECUTIVO DO PAINEL (SIDEBAR + TOPBAR + KPIs + DONUT + TABELA)
+       ======================================================================= -->
+  <div id="admin-shell" class="admin-shell" hidden>
+    <div id="admin-sidebar-backdrop" class="ui-backdrop" aria-hidden="true"></div>
+
+    <!-- Sidebar Fixa -->
+    <aside id="admin-sidebar" class="admin-sidebar" aria-label="Menu do painel administrativo">
+      <div class="admin-sidebar__top">
+        <div class="admin-sidebar__brand">
+          <a href="./index.html" class="brand-lockup" aria-label="Abrir site público da Matelli Motors">
+            <svg class="brand-lockup__shield" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+              <circle cx="60" cy="60" r="56" fill="#07090B" stroke="#232A35" stroke-width="3"></circle>
+              <path d="M26 30 C48 21 72 21 94 30" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round"></path>
+              <path d="M26 30 V66 C26 84 41 96 60 103" stroke="#1C6BBA" stroke-width="3.6" stroke-linecap="round"></path>
+              <path d="M94 30 V66 C94 84 79 96 60 103" stroke="#EAB308" stroke-width="3.6" stroke-linecap="round"></path>
+              <path d="M40 78 V41 L60 63 L80 41 V78" stroke="#FFFFFF" stroke-width="7.5" stroke-linecap="square"></path>
+              <path d="M47 64 L60 78 L73 64" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="square"></path>
+            </svg>
+            <span class="brand-lockup__text">
+              <span class="brand-lockup__name">MATELLI</span>
+              <span class="brand-lockup__sub">Gestão de Estoque</span>
+            </span>
+          </a>
+
+          <button
+            type="button"
+            id="admin-menu-close"
+            class="btn btn--ghost btn--icon admin-sidebar__close"
+            aria-label="Fechar menu lateral"
+          >
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+            </svg>
+          </button>
+        </div>
+
+        <nav id="admin-nav" class="admin-nav-group" aria-label="Filtros rápidos de inventário">
+          <span class="admin-nav-group__label">Inventário</span>
+
+          <button type="button" class="admin-nav-btn is-active" data-admin-filter="all">
+            <span class="admin-nav-btn__left">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"></rect>
+              </svg>
+              <span>Todos os Veículos</span>
+            </span>
+            <span class="admin-nav-btn__badge" data-filter-badge="all">0</span>
+          </button>
+
+          <button type="button" class="admin-nav-btn" data-admin-filter="disponivel">
+            <span class="admin-nav-btn__left">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.8"></circle>
+                <path d="M8.5 12.2l2.3 2.3 4.7-4.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+              <span>Disponíveis</span>
+            </span>
+            <span class="admin-nav-btn__badge" data-filter-badge="disponivel">0</span>
+          </button>
+
+          <button type="button" class="admin-nav-btn" data-admin-filter="reservado">
+            <span class="admin-nav-btn__left">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.8"></circle>
+                <path d="M12 8v4l2.8 1.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+              </svg>
+              <span>Reservados</span>
+            </span>
+            <span class="admin-nav-btn__badge" data-filter-badge="reservado">0</span>
+          </button>
+
+          <button type="button" class="admin-nav-btn" data-admin-filter="vendido">
+            <span class="admin-nav-btn__left">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+              <span>Vendidos</span>
+            </span>
+            <span class="admin-nav-btn__badge" data-filter-badge="vendido">0</span>
+          </button>
+
+          <button type="button" class="admin-nav-btn" data-admin-filter="sem-foto">
+            <span class="admin-nav-btn__left">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z" stroke="currentColor" stroke-width="1.8"></path>
+                <circle cx="12" cy="13" r="3" stroke="currentColor" stroke-width="1.8"></circle>
+              </svg>
+              <span>Fotos Pendentes</span>
+            </span>
+            <span class="admin-nav-btn__badge" data-filter-badge="sem-foto">0</span>
+          </button>
+        </nav>
+
+        <div class="admin-nav-group">
+          <span class="admin-nav-group__label">Atalhos</span>
+          <a href="./index.html" target="_blank" rel="noopener noreferrer" class="admin-nav-btn">
+            <span class="admin-nav-btn__left">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M14 5h5v5M10 14L19 5M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+              <span>Abrir Site Público</span>
+            </span>
+          </a>
+        </div>
+      </div>
+
+      <div class="admin-sidebar__footer">
+        <div class="admin-user-box">
+          <span class="admin-user-box__role">Sessão Autenticada</span>
+          <span id="admin-user-email" class="admin-user-box__email">—</span>
+        </div>
+
+        <button type="button" id="admin-logout-btn" class="btn btn--danger btn--sm btn--block">
+          Sair do Painel
+        </button>
+      </div>
+    </aside>
+
+    <!-- Área Principal -->
+    <div class="admin-main">
+      <!-- Topbar Executiva com Busca Ctrl + K -->
+      <header class="admin-topbar">
+        <div class="admin-topbar__left">
+          <button
+            type="button"
+            id="admin-menu-open"
+            class="admin-menu-trigger"
+            aria-label="Abrir menu lateral"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 7H20M4 12H20M4 17H20" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+            </svg>
+          </button>
+
+          <div class="admin-search-box">
+            <svg class="admin-search-box__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"></circle>
+              <path d="M20 20L16.2 16.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+            </svg>
+            <label for="admin-search-input" class="sr-only">Buscar veículo no estoque</label>
+            <input
+              type="search"
+              id="admin-search-input"
+              class="admin-search-box__input"
+              placeholder="Buscar modelo, ano, motorização ou status..."
+            >
+            <kbd class="admin-search-box__kbd">Ctrl K</kbd>
+          </div>
+        </div>
+
+        <div class="admin-topbar__actions">
+          <button
+            type="button"
+            class="theme-toggle-btn"
+            data-theme-toggle
+            aria-pressed="false"
+            aria-label="Alternar para modo claro"
+          >
+            <svg class="theme-icon-svg theme-icon-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="4.5" stroke="currentColor" stroke-width="2"></circle>
+              <path
+                d="M12 2.5V5M12 19V21.5M4.9 4.9L6.7 6.7M17.3 17.3L19.1 19.1M2.5 12H5M19 12H21.5M4.9 19.1L6.7 17.3M17.3 6.7L19.1 4.9"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              ></path>
+            </svg>
+            <svg class="theme-icon-svg theme-icon-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M20.2 14.5A8.2 8.2 0 0 1 9.5 3.8a8.4 8.4 0 1 0 10.7 10.7Z"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></path>
+            </svg>
+            <span data-theme-label>Claro</span>
+          </button>
+
+          <button type="button" id="admin-refresh-btn" class="btn btn--secondary btn--sm">
+            Atualizar
+          </button>
+
+          <button type="button" id="admin-new-vehicle-btn" class="btn btn--primary btn--sm">
+            + Novo Veículo
+          </button>
+        </div>
+      </header>
+
+      <!-- Conteúdo do Dashboard -->
+      <main id="admin-main-content" class="admin-content">
+        <div class="admin-page-head">
+          <div>
+            <h1 class="admin-page-head__title">Central de Estoque — Matelli Motors</h1>
+            <p class="admin-page-head__sub">
+              Alterações salvas aqui sincronizam automaticamente com o showroom público em tempo real.
+            </p>
+          </div>
+
+          <div id="admin-health-pill" class="health-pill" role="status">
+            <span class="health-pill__dot" aria-hidden="true"></span>
+            <span id="admin-health-text">Verificando conexão...</span>
+          </div>
+        </div>
+
+        <!-- 4 Cartões de KPIs -->
+        <section class="admin-kpi-grid" aria-label="Indicadores principais do estoque">
+          <article class="kpi-card">
+            <div class="kpi-card__top">
+              <span class="kpi-card__label">Total em Catálogo</span>
+              <span class="kpi-card__icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M5 14l2-5h10l2 5M4 14h16v4H4v-4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path>
+                </svg>
+              </span>
+            </div>
+            <strong id="kpi-total-value" class="kpi-card__value">0</strong>
+            <span id="kpi-total-meta" class="kpi-card__meta">Carregando...</span>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-card__top">
+              <span class="kpi-card__label">Valor em Estoque Ativo</span>
+              <span class="kpi-card__icon kpi-card__icon--gold">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 3v18M16.5 7.5c0-1.7-2-3-4.5-3s-4.5 1.3-4.5 3 1.5 2.6 4.5 3.2 4.5 1.5 4.5 3.3-2 3-4.5 3-4.5-1.3-4.5-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+                </svg>
+              </span>
+            </div>
+            <strong id="kpi-portfolio-value" class="kpi-card__value">R$ 0</strong>
+            <span id="kpi-portfolio-meta" class="kpi-card__meta">Soma dos veículos ativos</span>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-card__top">
+              <span class="kpi-card__label">Disponíveis Agora</span>
+              <span class="kpi-card__icon kpi-card__icon--green">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.8"></circle>
+                  <path d="M8.5 12.2l2.3 2.3 4.7-4.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+              </span>
+            </div>
+            <strong id="kpi-available-value" class="kpi-card__value">0</strong>
+            <span id="kpi-available-meta" class="kpi-card__meta">Prontos para venda</span>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-card__top">
+              <span class="kpi-card__label">Pendências de Foto</span>
+              <span class="kpi-card__icon kpi-card__icon--warn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 9v4M12 17h.01M10.3 4.2L2.8 17.4A1.8 1.8 0 0 0 4.4 20h15.2a1.8 1.8 0 0 0 1.6-2.6L13.7 4.2a1.8 1.8 0 0 0-3.4 0Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+              </span>
+            </div>
+            <strong id="kpi-pending-value" class="kpi-card__value">0</strong>
+            <span id="kpi-pending-meta" class="kpi-card__meta">Verificando catálogo visual</span>
+          </article>
+        </section>
+
+        <!-- Linha de Insights: Distribuição da Frota (Donut) + Alertas de Pendência -->
+        <section class="admin-insights-grid" aria-label="Análise e pendências do estoque">
+          <article class="insight-card">
+            <div class="insight-card__head">
+              <h2 class="insight-card__title">Distribuição da Frota</h2>
+              <span class="badge badge--champagne">Composição</span>
+            </div>
+
+            <div class="donut-layout">
+              <div class="donut-wrap">
+                <svg id="admin-donut-svg" class="donut-svg" viewBox="0 0 152 152" aria-hidden="true"></svg>
+                <div class="donut-center">
+                  <strong id="admin-donut-total" class="donut-center__value">0</strong>
+                  <span class="donut-center__label">Unidades</span>
+                </div>
+              </div>
+              <div id="admin-donut-legend" class="donut-legend"></div>
+            </div>
+          </article>
+
+          <article class="insight-card">
+            <div class="insight-card__head">
+              <h2 class="insight-card__title">Pendências Operacionais</h2>
+              <span class="badge badge--powertrain">Fotos &amp; Vitrine</span>
+            </div>
+            <div id="admin-alerts-list" class="alerts-list"></div>
+          </article>
+        </section>
+
+        <!-- Tabela Principal de Inventário -->
+        <section class="inventory-card" aria-labelledby="inventory-table-heading">
+          <div class="inventory-card__header">
+            <div>
+              <h2 id="inventory-table-heading" class="insight-card__title">Veículos Cadastrados</h2>
+              <span id="admin-inventory-count" class="form-hint">Carregando...</span>
+            </div>
+
+            <div id="admin-status-tabs" class="inventory-tabs" role="group" aria-label="Filtrar tabela por status">
+              <button type="button" class="inventory-tab is-active" data-admin-filter="all">Todos</button>
+              <button type="button" class="inventory-tab" data-admin-filter="disponivel">Disponíveis</button>
+              <button type="button" class="inventory-tab" data-admin-filter="reservado">Reservados</button>
+              <button type="button" class="inventory-tab" data-admin-filter="vendido">Vendidos</button>
+              <button type="button" class="inventory-tab" data-admin-filter="sem-foto">Sem foto</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="inventory-table">
+              <thead>
+                <tr>
+                  <th>Veículo</th>
+                  <th>Ano</th>
+                  <th>Quilometragem</th>
+                  <th>Valor</th>
+                  <th>Status</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="admin-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       3. MODAL DE CADASTRO / EDIÇÃO DE VEÍCULO + UPLOAD DE FOTO
+       ======================================================================= -->
+  <div id="vehicle-modal-backdrop" class="ui-backdrop" aria-hidden="true"></div>
+
+  <div
+    id="vehicle-modal"
+    class="modal-shell"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="vehicle-modal-title"
+    aria-hidden="true"
+  >
+    <div class="modal-card modal-card--wide">
+      <div class="modal-card__header">
+        <h3 id="vehicle-modal-title" class="modal-card__title">Editar Veículo</h3>
+        <button
+          type="button"
+          class="btn btn--ghost btn--icon"
+          data-close-vehicle-modal
+          aria-label="Fechar formulário"
+        >
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-card__body">
+        <form id="vehicle-form" class="admin-form-grid" novalidate>
+          <input type="hidden" id="vf-id">
+
+          <!-- Upload de Foto Principal (Supabase Storage) -->
+          <div class="form-field admin-form-grid__full">
+            <span class="form-label">Foto Principal do Veículo (JPG, PNG ou WebP até 2 MB)</span>
+            <div class="photo-upload-box">
+              <div id="vf-photo-preview" class="photo-upload-box__preview">
+                <span>Sem foto cadastrada</span>
+              </div>
+              <div class="photo-upload-box__controls">
+                <input
+                  type="file"
+                  id="vf-photo-file"
+                  class="file-input-hidden"
+                  accept="image/jpeg,image/png,image/webp"
+                >
+                <div class="photo-upload-box__buttons">
+                  <button type="button" id="vf-photo-upload-btn" class="btn btn--primary btn--sm">
+                    Enviar Foto do Computador
+                  </button>
+                  <button type="button" id="vf-photo-clear-btn" class="btn btn--ghost btn--sm">
+                    Remover Foto
+                  </button>
+                </div>
+                <div class="form-field">
+                  <label for="vf-image-url" class="sr-only">URL da imagem</label>
+                  <input
+                    type="url"
+                    id="vf-image-url"
+                    class="form-input"
+                    placeholder="Ou cole uma URL HTTPS / caminho em assets/img/..."
+                  >
+                </div>
+                <span id="vf-photo-status" class="form-hint"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-field admin-form-grid__full">
+            <label for="vf-title" class="form-label">Título exibido no card *</label>
+            <input type="text" id="vf-title" class="form-input" placeholder="Ex: Volvo XC60 T8 Ultra" required>
+          </div>
+
+          <div class="form-field">
+            <label for="vf-brand" class="form-label">Marca *</label>
+            <input type="text" id="vf-brand" class="form-input" placeholder="Ex: Volvo ou Mini" required>
+          </div>
+
+          <div class="form-field">
+            <label for="vf-model" class="form-label">Modelo *</label>
+            <input type="text" id="vf-model" class="form-input" placeholder="Ex: XC60, XC90, EX30, V60, S60" required>
+          </div>
+
+          <div class="form-field">
+            <label for="vf-version" class="form-label">Versão / Subtítulo</label>
+            <input type="text" id="vf-version" class="form-input" placeholder="Ex: T8 Ultra Plug-in">
+          </div>
+
+          <div class="form-field">
+            <label for="vf-status" class="form-label">Status no Showroom *</label>
+            <select id="vf-status" class="form-select">
+              <option value="disponivel">Disponível</option>
+              <option value="reservado">Reservado</option>
+              <option value="vendido">Vendido</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="vf-year" class="form-label">Ano *</label>
+            <input type="number" id="vf-year" class="form-input" min="2000" max="2035" required>
+          </div>
+
+          <div class="form-field">
+            <label for="vf-km" class="form-label">Quilometragem (somente números) *</label>
+            <input type="number" id="vf-km" class="form-input" min="0" step="100" required>
+          </div>
+
+          <div class="form-field">
+            <label for="vf-price" class="form-label">Valor em Reais (somente números) *</label>
+            <input type="number" id="vf-price" class="form-input" min="0" step="500" required>
+          </div>
+
+          <div class="form-field">
+            <label for="vf-display-order" class="form-label">Ordem no Showroom</label>
+            <input type="number" id="vf-display-order" class="form-input" min="1" max="999" value="1">
+          </div>
+
+          <div class="form-field">
+            <label for="vf-body-type" class="form-label">Categoria de Filtro *</label>
+            <select id="vf-body-type" class="form-select">
+              <option value="suv">SUV (Volvo)</option>
+              <option value="perua-sedan">Perua / Sedan (Volvo)</option>
+              <option value="outras-marcas">Outras Marcas</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="vf-powertrain" class="form-label">Motorização *</label>
+            <select id="vf-powertrain" class="form-select">
+              <option value="hibrido-t8">Híbrido Plug-in T8</option>
+              <option value="eletrico">100% Elétrico</option>
+              <option value="combustao">Combustão Turbo (T5 / T6 / Outros)</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="vf-color" class="form-label">Cor Externa</label>
+            <input type="text" id="vf-color" class="form-input" placeholder="Ex: Branco Perolizado">
+          </div>
+
+          <div class="form-field">
+            <label for="vf-interior" class="form-label">Interior / Acabamento</label>
+            <input type="text" id="vf-interior" class="form-input" placeholder="Ex: Couro Âmbar • 7 Lugares">
+          </div>
+
+          <div class="form-field admin-form-grid__full">
+            <label for="vf-highlights" class="form-label">Destaques do Card (1 item por linha)</label>
+            <textarea
+              id="vf-highlights"
+              class="form-textarea"
+              placeholder="Híbrido Plug-in T8 • 462 cv&#10;19.000 km originais&#10;Padrão Signature Matelli"
+            ></textarea>
+          </div>
+
+          <p id="vf-error" class="form-error admin-form-grid__full" role="alert" hidden></p>
+        </form>
+      </div>
+
+      <div class="modal-card__footer">
+        <button type="button" class="btn btn--ghost btn--sm" data-close-vehicle-modal>
+          Cancelar
+        </button>
+        <button type="submit" form="vehicle-form" id="vf-submit-btn" class="btn btn--primary btn--sm">
+          Salvar Alterações
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pilha de Notificações Toast -->
+  <div id="admin-toast-stack" class="toast-stack" aria-live="polite"></div>
+
+  <!-- Ponto de Entrada Exclusivo do Painel (ES6 Modules) -->
+  <script type="module" src="./src/admin.js"></script>
+</body>
+</html>

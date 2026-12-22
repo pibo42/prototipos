@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark" data-christmas="true">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0B0D0F">
+
+  <title>Matelli Motors | Loja Física 100% Volvo em Ribeirão Preto — Envio para Todo o Brasil</title>
+  <meta
+    name="description"
+    content="Seminovos Volvo com Padrão Signature Matelli, inspeção mecânica documentada e histórico transparente em Ribeirão Preto/SP. Envio segurado em caminhão fechado para todo o Brasil."
+  >
+  <meta name="robots" content="index, follow">
+
+  <!-- Open Graph (WhatsApp, Instagram, LinkedIn) -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="Matelli Motors">
+  <meta property="og:title" content="Matelli Motors | Loja Física 100% Volvo — Padrão Signature Matelli">
+  <meta
+    property="og:description"
+    content="Curadoria especializada em Volvo seminovos em Ribeirão Preto/SP com entrega segurada para qualquer estado do Brasil."
+  >
+
+  <!-- Fontes de Alta Performance -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
+    rel="stylesheet"
+  >
+
+  <!-- Camada de Estilos Modular (Clean Architecture) -->
+  <link rel="stylesheet" href="./src/presentation/styles/tokens.css">
+  <link rel="stylesheet" href="./src/presentation/styles/base.css">
+  <link rel="stylesheet" href="./src/presentation/styles/components.css">
+  <link rel="stylesheet" href="./src/presentation/styles/sections.css">
+
+  <!-- SEO / AEO: Dados Estruturados (AutoDealer + FAQPage) -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "AutoDealer",
+          "name": "Matelli Motors",
+          "description": "Loja física especializada em seminovos Volvo em Ribeirão Preto/SP com Padrão Signature Matelli e envio segurado para todo o Brasil.",
+          "telephone": "+55-16-99656-9900",
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "Rua São Sebastião, 1766 - Centro",
+            "addressLocality": "Ribeirão Preto",
+            "addressRegion": "SP",
+            "postalCode": "14020-023",
+            "addressCountry": "BR"
+          },
+          "areaServed": {
+            "@type": "Country",
+            "name": "Brazil"
+          },
+          "openingHoursSpecification": [
+            {
+              "@type": "OpeningHoursSpecification",
+              "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+              "opens": "09:00",
+              "closes": "18:00"
+            },
+            {
+              "@type": "OpeningHoursSpecification",
+              "dayOfWeek": "Saturday",
+              "opens": "09:00",
+              "closes": "13:00"
+            }
+          ],
+          "sameAs": [
+            "https://www.instagram.com/matellimotors/"
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "A Matelli Motors entrega veículos para qualquer lugar do Brasil?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Sim. Atendemos compradores em todos os estados brasileiros a partir da loja física em Ribeirão Preto/SP, com envio segurado em caminhão plataforma/cegonha fechada, inspeção ao vivo por vídeo-chamada e suporte completo na transferência."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Qual a diferença prática entre Volvo T5, T6, D5 e T8 no Brasil?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "O T5 é o motor 2.0 turbo a gasolina (254 cv). O T6 soma turbo e supercharger (320 cv AWD). O D5 é turbodiesel para autonomia rodoviária. O T8 é Híbrido Plug-in de alta performance (407 cv a 462 cv). A motorização B5 Mild-Hybrid não foi comercializada oficialmente pela Volvo no Brasil."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "O que está incluído no Padrão Signature Matelli?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Inclui ceramic coating na pintura, PPF em quinas, conchas e soleiras, pintura técnica das pinças de freio, verificação de chassi e suspensão no elevador, além de parafusos pintados e envernizados."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  </script>
+</head>
+<body>
+  <!-- Acessibilidade: pular navegação por teclado -->
+  <a href="#main-content" class="skip-link">Pular para o conteúdo principal</a>
+
+  <!-- Splash / Preloader Rápido do Escudo Matelli -->
+  <div id="brand-preloader" class="brand-preloader" role="status" aria-label="Carregando Matelli Motors">
+    <div class="brand-preloader__inner">
+      <svg class="brand-preloader__shield" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+        <circle cx="60" cy="60" r="56" fill="#07090B" stroke="#232A35" stroke-width="3"></circle>
+        <path d="M26 30 C48 21 72 21 94 30" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round"></path>
+        <path d="M26 30 V66 C26 84 41 96 60 103" stroke="#1C6BBA" stroke-width="3.6" stroke-linecap="round"></path>
+        <path d="M94 30 V66 C94 84 79 96 60 103" stroke="#EAB308" stroke-width="3.6" stroke-linecap="round"></path>
+        <path d="M40 78 V41 L60 63 L80 41 V78" stroke="#FFFFFF" stroke-width="7.5" stroke-linejoin="miter" stroke-linecap="square"></path>
+        <path d="M47 64 L60 78 L73 64" stroke="#FFFFFF" stroke-width="4.5" stroke-linejoin="miter" stroke-linecap="square"></path>
+      </svg>
+      <span class="brand-preloader__label">Matelli Motors</span>
+      <div class="brand-preloader__bar">
+        <div class="brand-preloader__fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Banner Sazonal de Natal (controlado por 1 flag em src/config/site.config.js) -->
+  <div id="seasonal-banner" class="seasonal-banner" role="region" aria-label="Condição Especial de Fim de Ano">
+    <div class="container seasonal-banner__inner">
+      <span id="seasonal-badge" class="seasonal-banner__badge">EDIÇÃO DE FIM DE ANO</span>
+      <span id="seasonal-text" class="seasonal-banner__text">
+        Condição Especial de Natal e Fim de Ano — Entrega segurada para todo o Brasil.
+      </span>
+      <a id="seasonal-cta" href="#estoque" class="seasonal-banner__link" data-wa-action="seasonal">
+        Consultar condições
+      </a>
+    </div>
+  </div>
+
+  <!-- Cabeçalho Principal (Glassmorphism) -->
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a href="#hero-wrapper" class="brand-lockup" aria-label="Matelli Motors — Voltar ao topo">
+        <svg class="brand-lockup__shield" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+          <circle cx="60" cy="60" r="56" fill="#07090B" stroke="#232A35" stroke-width="3"></circle>
+          <path d="M26 30 C48 21 72 21 94 30" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round"></path>
+          <path d="M26 30 V66 C26 84 41 96 60 103" stroke="#1C6BBA" stroke-width="3.6" stroke-linecap="round"></path>
+          <path d="M94 30 V66 C94 84 79 96 60 103" stroke="#EAB308" stroke-width="3.6" stroke-linecap="round"></path>
+          <path d="M40 78 V41 L60 63 L80 41 V78" stroke="#FFFFFF" stroke-width="7.5" stroke-linejoin="miter" stroke-linecap="square"></path>
+          <path d="M47 64 L60 78 L73 64" stroke="#FFFFFF" stroke-width="4.5" stroke-linejoin="miter" stroke-linecap="square"></path>
+        </svg>
+        <span class="brand-lockup__text">
+          <span class="brand-lockup__name">MATELLI MOTORS</span>
+          <span class="brand-lockup__sub">Especialista Volvo</span>
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="Navegação principal">
+        <a href="#estoque" class="site-nav__link">Estoque</a>
+        <a href="#raiox" class="site-nav__link">Raio-X Matelli</a>
+        <a href="#concierge" class="site-nav__link">Concierge Volvo</a>
+        <a href="#comparador" class="site-nav__link">Comparador</a>
+        <a href="#entregas" class="site-nav__link">Entregas</a>
+        <a href="#visita" class="site-nav__link">Loja Física</a>
+        <a href="#faq" class="site-nav__link">FAQ</a>
+      </nav>
+
+      <div class="site-header__actions">
+        <!-- Botão de Tema com Contraste Invertido e Troca Determinística Sol/Lua -->
+        <button
+          type="button"
+          class="theme-toggle-btn"
+          data-theme-toggle
+          aria-pressed="false"
+          aria-label="Alternar para modo claro"
+        >
+          <svg class="theme-icon-svg theme-icon-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.5" stroke="currentColor" stroke-width="2"></circle>
+            <path
+              d="M12 2.5V5M12 19V21.5M4.9 4.9L6.7 6.7M17.3 17.3L19.1 19.1M2.5 12H5M19 12H21.5M4.9 19.1L6.7 17.3M17.3 6.7L19.1 4.9"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            ></path>
+          </svg>
+          <svg class="theme-icon-svg theme-icon-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M20.2 14.5A8.2 8.2 0 0 1 9.5 3.8a8.4 8.4 0 1 0 10.7 10.7Z"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ></path>
+          </svg>
+          <span data-theme-label>Claro</span>
+        </button>
+
+        <a href="#concierge" class="btn btn--primary btn--sm">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"></circle>
+            <path d="M20 20L16.2 16.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+          </svg>
+          <span class="site-header__cta-text">Encontrar meu Volvo</span>
+        </a>
+
+        <button
+          type="button"
+          id="mobile-menu-btn"
+          class="mobile-menu-btn"
+          aria-expanded="false"
+          aria-controls="mobile-nav-drawer"
+          aria-label="Abrir menu de navegação"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 7H20M4 12H20M4 17H20" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Gaveta de Navegação Mobile -->
+  <nav id="mobile-nav-drawer" class="mobile-nav-drawer" aria-label="Menu mobile" aria-hidden="true">
+    <ul class="mobile-nav-drawer__list">
+      <li><a href="#estoque" class="mobile-nav-drawer__link">Estoque Disponível</a></li>
+      <li><a href="#raiox" class="mobile-nav-drawer__link">Raio-X Matelli</a></li>
+      <li><a href="#concierge" class="mobile-nav-drawer__link">Encontrar meu Volvo</a></li>
+      <li><a href="#comparador" class="mobile-nav-drawer__link">Comparador Volvo</a></li>
+      <li><a href="#entregas" class="mobile-nav-drawer__link">Entregas &amp; Feedbacks</a></li>
+      <li><a href="#visita" class="mobile-nav-drawer__link">Venha Tomar um Café</a></li>
+      <li><a href="#faq" class="mobile-nav-drawer__link">Perguntas Frequentes</a></li>
+    </ul>
+  </nav>
+
+  <main id="main-content">
+    <!-- =====================================================================
+         SEÇÃO 1: HERO CINEMATOGRÁFICO (STICKY + SCROLL GPU 60FPS)
+         ===================================================================== -->
+    <section id="hero-wrapper" class="hero-wrapper" aria-label="Apresentação Matelli Motors">
+      <div class="hero-stage">
+        <div class="hero-bg-layer" aria-hidden="true">
+          <!-- Fundo arquitetônico escandinavo em SVG (0ms de rede, funciona no Escuro e no Claro) -->
+          <svg class="hero-bg-img" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none">
+            <defs>
+              <linearGradient id="hero-beam-1" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#1C6BBA" stop-opacity="0.28"></stop>
+                <stop offset="55%" stop-color="#C8A96A" stop-opacity="0.12"></stop>
+                <stop offset="100%" stop-color="#0B0D0F" stop-opacity="0"></stop>
+              </linearGradient>
+              <pattern id="hero-grid" width="64" height="64" patternUnits="userSpaceOnUse">
+                <path d="M 64 0 L 0 0 0 64" fill="none" stroke="currentColor" stroke-opacity="0.06" stroke-width="1"></path>
+              </pattern>
+            </defs>
+            <rect width="1440" height="900" fill="url(#hero-grid)"></rect>
+            <ellipse cx="1060" cy="340" rx="540" ry="320" fill="url(#hero-beam-1)"></ellipse>
+            <!-- Silhueta automotiva minimalista de estúdio à direita -->
+            <g opacity="0.24" stroke="#C8A96A" stroke-width="1.6">
+              <path d="M680 620 C705 540 770 505 875 495 L995 430 C1085 410 1235 414 1320 468 L1405 504 C1440 520 1455 552 1455 612"></path>
+              <circle cx="885" cy="620" r="64"></circle>
+              <circle cx="885" cy="620" r="24"></circle>
+              <circle cx="1310" cy="620" r="64"></circle>
+              <circle cx="1310" cy="620" r="24"></circle>
+              <line x1="620" y1="688" x2="1440" y2="688" stroke-dasharray="6 10"></line>
+            </g>
+          </svg>
+        </div>
+        <div class="hero-vignette" aria-hidden="true"></div>
+
+        <div class="container">
+          <div class="hero-content">
+            <div class="hero-tag">
+              <span class="hero-tag__dot" aria-hidden="true"></span>
+              <span>LOJA FÍSICA 100% VOLVO • RIBEIRÃO PRETO — ENVIO PARA TODO O BRASIL</span>
+            </div>
+
+            <h1 class="hero-title">
+              Não vendemos apenas carros. Entregamos Volvos que nós mesmos teríamos na garagem.
+            </h1>
+
+            <p class="hero-subtitle">
+              Curadoria de qualidade, inspeção mecânica documentada e histórico transparente.
+              Fazendo no mercado de seminovos Volvo o que ninguém faz.
+            </p>
+
+            <div class="hero-actions">
+              <a href="#concierge" class="btn btn--primary btn--lg">
+                Encontrar meu Volvo (45s)
+              </a>
+              <a href="#estoque" class="btn btn--hero-secondary btn--lg">
+                Explorar Estoque
+              </a>
+            </div>
+
+            <div class="hero-proof">
+              <span class="hero-proof__item">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 3l2.7 5.5 6 .9-4.3 4.2 1 6-5.4-2.8-5.4 2.8 1-6L3.3 9.4l6-.9L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path>
+                </svg>
+                <span>+73 mil apaixonados no Instagram</span>
+              </span>
+              <span class="hero-proof__item">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 21s7-5.7 7-11a7 7 0 1 0-14 0c0 5.3 7 11 7 11Z" stroke="currentColor" stroke-width="1.8"></path>
+                  <circle cx="12" cy="10" r="2.5" stroke="currentColor" stroke-width="1.8"></circle>
+                </svg>
+                <span>Loja Física em Ribeirão Preto/SP</span>
+              </span>
+              <span class="hero-proof__item">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M3 7h11v9H3V7Zm11 3h4l3 3v3h-7v-6Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path>
+                  <circle cx="7.5" cy="17.5" r="1.8" stroke="currentColor" stroke-width="1.8"></circle>
+                  <circle cx="17.5" cy="17.5" r="1.8" stroke="currentColor" stroke-width="1.8"></circle>
+                </svg>
+                <span>Envio Segurado para Todo o Brasil</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-scroll-cue" aria-hidden="true">
+          <span>Role para explorar</span>
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </div>
+
+        <div class="hero-progress-track" aria-hidden="true">
+          <div class="hero-progress-fill"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SEÇÃO 2: SHOWROOM INTERATIVO (PADRÃO SIGNATURE MATELLI)
+         ===================================================================== -->
+    <section id="estoque" class="section showroom-sheet" aria-labelledby="showroom-heading">
+      <div class="container">
+        <div class="showroom-header-row">
+          <div class="section-header">
+            <span class="eyebrow">ESTOQUE ATUALIZADO</span>
+            <h2 id="showroom-heading" class="section-title">
+              Seminovos Volvo com Padrão Signature Matelli
+            </h2>
+            <p class="section-subtitle">
+              Filtre por carroceria, motorização híbrida T8, 100% elétrico ou nossa curadoria especial
+              de outras marcas. Cada card leva você direto ao Raio-X ou ao WhatsApp com o veículo selecionado.
+            </p>
+          </div>
+
+          <!-- Selo Circular Giratório em GPU -->
+          <div class="signature-seal" aria-hidden="true">
+            <svg class="signature-seal__ring" viewBox="0 0 120 120">
+              <defs>
+                <path id="signature-circle-path" d="M 60, 60 m -44, 0 a 44,44 0 1,1 88,0 a 44,44 0 1,1 -88,0"></path>
+              </defs>
+              <text>
+                <textPath href="#signature-circle-path">
+                  • PADRÃO SIGNATURE MATELLI • CURADORIA VOLVO
+                </textPath>
+              </text>
+            </svg>
+            <svg class="signature-seal__center" viewBox="0 0 120 120" fill="none">
+              <circle cx="60" cy="60" r="56" fill="#07090B" stroke="#232A35" stroke-width="3"></circle>
+              <path d="M26 30 C48 21 72 21 94 30" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"></path>
+              <path d="M26 30 V66 C26 84 41 96 60 103" stroke="#1C6BBA" stroke-width="4" stroke-linecap="round"></path>
+              <path d="M94 30 V66 C94 84 79 96 60 103" stroke="#EAB308" stroke-width="4" stroke-linecap="round"></path>
+              <path d="M40 78 V41 L60 63 L80 41 V78" stroke="#FFFFFF" stroke-width="8" stroke-linecap="square"></path>
+            </svg>
+          </div>
+        </div>
+
+        <div id="showroom-filters" class="filter-bar" role="group" aria-label="Filtrar veículos por categoria"></div>
+
+        <div class="showroom-status-bar">
+          <span id="showroom-status-count">Carregando estoque oficial...</span>
+        </div>
+
+        <div id="showroom-grid" class="vehicle-grid" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SEÇÃO 3: RAIO-X INTERATIVO POR VEÍCULO
+         ===================================================================== -->
+    <section id="raiox" class="section section--alt" aria-labelledby="raiox-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">TRANSPARÊNCIA MECÂNICA</span>
+          <h2 id="raiox-heading" class="section-title">Raio-X Interativo por Veículo</h2>
+          <p class="section-subtitle">
+            Escolha qualquer unidade do estoque e clique nos 4 pontos numerados para conferir mecânica,
+            laudo cautelar, cabine e os detalhes do Padrão Signature Matelli.
+          </p>
+        </div>
+
+        <div id="raiox-selector" class="raiox-selector" role="group" aria-label="Selecionar veículo para inspeção"></div>
+
+        <div class="raiox-layout reveal-up">
+          <div class="raiox-stage-card">
+            <div id="raiox-stage-media" class="raiox-stage-media"></div>
+            <div id="raiox-hotspots" class="raiox-hotspots-layer"></div>
+            <div class="raiox-stage-caption">
+              <strong id="raiox-caption-title">Selecione um veículo</strong>
+              <span id="raiox-caption-meta" class="mono">—</span>
+            </div>
+          </div>
+
+          <div id="raiox-backdrop" class="ui-backdrop" aria-hidden="true"></div>
+
+          <aside id="raiox-panel" class="raiox-panel" aria-label="Detalhes técnicos do ponto selecionado">
+            <div class="raiox-panel__drawer-head">
+              <strong>Inspeção Técnica Matelli</strong>
+              <button
+                type="button"
+                id="raiox-drawer-close"
+                class="btn btn--ghost btn--icon"
+                aria-label="Fechar detalhes do Raio-X"
+              >
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                </svg>
+              </button>
+            </div>
+
+            <div id="raiox-point-tabs" class="raiox-panel__tabs" role="tablist" aria-label="Pontos de inspeção"></div>
+
+            <div class="raiox-detail">
+              <div>
+                <span id="raiox-point-tag" class="badge badge--champagne">INSPEÇÃO</span>
+              </div>
+              <h3 id="raiox-point-title" class="raiox-detail__title">Carregando ponto técnico...</h3>
+              <p id="raiox-point-summary" class="raiox-detail__summary"></p>
+            </div>
+
+            <div id="raiox-specs-grid" class="raiox-specs-grid"></div>
+
+            <div class="raiox-panel__footer">
+              <a id="raiox-whatsapp-btn" href="#visita" class="btn btn--whatsapp btn--block">
+                Agendar Visita ou Vídeo-Chamada
+              </a>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SEÇÃO 4: CONCIERGE VOLVO ("ENCONTRAR MEU VOLVO")
+         ===================================================================== -->
+    <section id="concierge" class="section" aria-labelledby="concierge-heading">
+      <div class="container">
+        <div class="section-header section-header--center">
+          <span class="eyebrow">ENCONTRAR MEU VOLVO</span>
+          <h2 id="concierge-heading" class="section-title">
+            Qual Volvo faz sentido para a sua rotina?
+          </h2>
+          <p class="section-subtitle">
+            Responda 5 perguntas rápidas. Cruzamos seu perfil com nosso estoque atual — ou acionamos
+            nosso garimpo sob encomenda direto no WhatsApp.
+          </p>
+        </div>
+
+        <div class="concierge-card reveal-up">
+          <div class="concierge-progress">
+            <div class="concierge-progress__meta">
+              <span id="concierge-step-label">Etapa 1 de 5</span>
+              <span id="concierge-percent-label">20%</span>
+            </div>
+            <div class="concierge-progress__bar" aria-hidden="true">
+              <div id="concierge-progress-fill" class="concierge-progress__fill"></div>
+            </div>
+          </div>
+
+          <div id="concierge-stage" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SEÇÃO 5: COMPARADOR INTELIGENTE DE MODELOS VOLVO
+         ===================================================================== -->
+    <section id="comparador" class="section section--alt" aria-labelledby="comparador-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">DECISÃO BASEADA EM DADOS</span>
+          <h2 id="comparador-heading" class="section-title">Comparador de Seminovos Volvo</h2>
+          <p class="section-subtitle">
+            Coloque dois modelos lado a lado e compare porta-malas, desempenho, eficiência, disponibilidade
+            real no estoque e o ponto de atenção técnico da nossa equipe.
+          </p>
+        </div>
+
+        <div class="comparator-card reveal-up">
+          <div class="comparator-controls">
+            <span class="comparator-controls__title">CRITÉRIOS TÉCNICOS</span>
+            <div class="form-field">
+              <label for="comparator-select-a" class="form-label">Modelo A</label>
+              <select id="comparator-select-a" class="form-select"></select>
+            </div>
+            <div class="form-field">
+              <label for="comparator-select-b" class="form-label">Modelo B</label>
+              <select id="comparator-select-b" class="form-select"></select>
+            </div>
+          </div>
+
+          <div id="comparator-table" class="comparator-table"></div>
+
+          <div class="modal-card__footer">
+            <a id="comparator-whatsapp-btn" href="#visita" class="btn btn--primary btn--sm">
+              Pedir Recomendação Técnica no WhatsApp
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SEÇÃO 6: 4 PILARES SIGNATURE, ENTREGAS PELO BRASIL & FEEDBACKS
+         ===================================================================== -->
+    <section id="entregas" class="section" aria-labelledby="entregas-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">PADRÃO SIGNATURE MATELLI &amp; LOGÍSTICA</span>
+          <h2 id="entregas-heading" class="section-title">
+            Preparação de coleção e entrega segurada para todo o Brasil
+          </h2>
+          <p class="section-subtitle">
+            Não importa em qual estado você esteja: você acompanha o carro no elevador ao vivo e
+            recebe com seguro total em caminhão plataforma fechado.
+          </p>
+        </div>
+
+        <div id="pillars-grid" class="pillars-grid reveal-up"></div>
+
+        <div class="national-strip reveal-up">
+          <span class="national-strip__label">ENVIO SEGURADO PARA QUALQUER LUGAR DO BRASIL</span>
+          <div class="national-strip__regions">
+            <span class="chip">São Paulo</span>
+            <span class="chip">Rio de Janeiro</span>
+            <span class="chip">Minas Gerais</span>
+            <span class="chip">Paraná</span>
+            <span class="chip">Santa Catarina</span>
+            <span class="chip">Distrito Federal</span>
+            <span class="chip">Todos os Estados</span>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <span class="eyebrow">COMUNIDADE @MATELLIMOTORS</span>
+          <h2 class="section-title">O que apaixonados por Volvo comentam sobre nosso padrão</h2>
+        </div>
+
+        <div id="testimonials-grid" class="testimonials-grid reveal-up"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SEÇÃO 7: VENHA TOMAR UM CAFÉ CONOSCO, MAPA & AVALIAÇÃO NO GOOGLE
+         ===================================================================== -->
+    <section id="visita" class="section section--alt" aria-labelledby="visita-heading">
+      <div class="container">
+        <div class="visit-grid reveal-up">
+          <div class="visit-card">
+            <div>
+              <span class="eyebrow">LOJA FÍSICA &amp; ATENDIMENTO</span>
+              <h2 id="visita-heading" class="section-title">Venha tomar um café conosco</h2>
+              <p class="section-subtitle">
+                Localizada no coração de Ribeirão Preto/SP, com espaço dedicado para você conhecer
+                os veículos de perto, colocar no elevador e tirar todas as suas dúvidas.
+              </p>
+            </div>
+
+            <div class="visit-address-box">
+              <p class="visit-address-box__line">
+                Rua São Sebastião, 1766 — Centro, Ribeirão Preto/SP — CEP: 14020-023
+              </p>
+              <p class="visit-address-box__hours">
+                Segunda a Sexta: 9h às 18h • Sábado: 9h às 13h (ou sob agendamento)
+              </p>
+            </div>
+
+            <div class="visit-actions">
+              <a href="https://www.google.com/maps" class="btn btn--primary" data-brand-maps>
+                Abrir no Google Maps
+              </a>
+              <a href="#visita" class="btn btn--secondary" data-wa-action="visit">
+                Agendar Visita no WhatsApp
+              </a>
+            </div>
+          </div>
+
+          <div class="map-card">
+            <iframe
+              id="visit-map-iframe"
+              title="Localização da Matelli Motors em Ribeirão Preto/SP"
+              src="https://maps.google.com/maps?q=Rua+S%C3%A3o+Sebasti%C3%A3o,+1766,+Ribeir%C3%A3o+Preto,+SP&t=&z=16&ie=UTF8&iwloc=&output=embed"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              allowfullscreen
+            ></iframe>
+          </div>
+        </div>
+
+        <!-- Card de Avaliação no Google -->
+        <div class="google-review-card reveal-up">
+          <div class="google-review-card__info">
+            <h3 class="google-review-card__title">Já visitou ou comprou na Matelli Motors?</h3>
+            <p class="google-review-card__text">
+              Sua avaliação ajuda outros apaixonados por Volvo a encontrarem nossa curadoria.
+            </p>
+          </div>
+          <div class="google-review-card__cta">
+            <div class="stars-row" aria-label="Avaliação 5 de 5 estrelas">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3 6.2 20.4l1.1-6.5-4.7-4.6 6.5-.9L12 2.5Z"></path></svg>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3 6.2 20.4l1.1-6.5-4.7-4.6 6.5-.9L12 2.5Z"></path></svg>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3 6.2 20.4l1.1-6.5-4.7-4.6 6.5-.9L12 2.5Z"></path></svg>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3 6.2 20.4l1.1-6.5-4.7-4.6 6.5-.9L12 2.5Z"></path></svg>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3 6.2 20.4l1.1-6.5-4.7-4.6 6.5-.9L12 2.5Z"></path></svg>
+            </div>
+            <a href="https://www.google.com/maps" class="btn btn--secondary btn--sm" data-brand-maps>
+              Avaliar no Google
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SEÇÃO 8: PERGUNTAS FREQUENTES & GUIA DO COMPRADOR
+         ===================================================================== -->
+    <section id="faq" class="section" aria-labelledby="faq-heading">
+      <div class="container container--narrow">
+        <div class="section-header section-header--center">
+          <span class="eyebrow">CENTRAL TÉCNICA VOLVO</span>
+          <h2 id="faq-heading" class="section-title">
+            Perguntas Frequentes &amp; Guia do Comprador
+          </h2>
+          <p class="section-subtitle">
+            Respostas claras e sem rodeios para as principais dúvidas de quem planeja ter um Volvo
+            seminovo — com entrega segura para qualquer lugar do Brasil.
+          </p>
+        </div>
+
+        <div id="faq-list" class="faq-list reveal-up"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =======================================================================
+       SEÇÃO 9: RODAPÉ INSTITUCIONAL & CONFORMIDADE LGPD
+       ======================================================================= -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="#hero-wrapper" class="brand-lockup" aria-label="Matelli Motors">
+            <svg class="brand-lockup__shield" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+              <circle cx="60" cy="60" r="56" fill="#07090B" stroke="#232A35" stroke-width="3"></circle>
+              <path d="M26 30 C48 21 72 21 94 30" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round"></path>
+              <path d="M26 30 V66 C26 84 41 96 60 103" stroke="#1C6BBA" stroke-width="3.6" stroke-linecap="round"></path>
+              <path d="M94 30 V66 C94 84 79 96 60 103" stroke="#EAB308" stroke-width="3.6" stroke-linecap="round"></path>
+              <path d="M40 78 V41 L60 63 L80 41 V78" stroke="#FFFFFF" stroke-width="7.5" stroke-linecap="square"></path>
+              <path d="M47 64 L60 78 L73 64" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="square"></path>
+            </svg>
+            <span class="brand-lockup__text">
+              <span class="brand-lockup__name">MATELLI MOTORS</span>
+              <span class="brand-lockup__sub">Especialista Volvo</span>
+            </span>
+          </a>
+          <p class="footer-brand__desc">
+            Curadoria pericial e transparência mecânica em seminovos Volvo com Padrão Signature Matelli.
+            Sede física em Ribeirão Preto/SP e envio segurado para todo o território nacional.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="footer-col__title">Navegação</h3>
+          <ul class="footer-links">
+            <li><a href="#estoque" class="footer-link">Estoque Atualizado</a></li>
+            <li><a href="#raiox" class="footer-link">Raio-X Matelli</a></li>
+            <li><a href="#concierge" class="footer-link">Encontrar meu Volvo</a></li>
+            <li><a href="#comparador" class="footer-link">Comparador Volvo</a></li>
+            <li><a href="#entregas" class="footer-link">Entregas pelo Brasil</a></li>
+            <li><a href="#faq" class="footer-link">Guia do Comprador</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-col__title">Atendimento</h3>
+          <ul class="footer-links">
+            <li><a href="#visita" class="footer-link" data-wa-action="general">WhatsApp: (16) 99656-9900</a></li>
+            <li><a href="https://www.instagram.com/matellimotors/" class="footer-link" data-brand-instagram>Instagram: @matellimotors</a></li>
+            <li><a href="https://www.google.com/maps" class="footer-link" data-brand-maps>Rua São Sebastião, 1766 — Centro</a></li>
+            <li><span class="footer-link">Ribeirão Preto/SP — CEP 14020-023</span></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-col__title">Privacidade &amp; Gestão</h3>
+          <ul class="footer-links">
+            <li><button type="button" class="footer-link" data-open-legal="privacy">Política de Privacidade (LGPD)</button></li>
+            <li><button type="button" class="footer-link" data-open-legal="cookies">Política de Cookies</button></li>
+            <li><button type="button" class="footer-link" data-open-legal="terms">Termos de Uso</button></li>
+            <li><a href="./admin.html" class="footer-link">Acesso Restrito (Estoque)</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; <span id="footer-year">2026</span> Matelli Motors. Todos os direitos reservados.</span>
+        <span class="footer-credit">Engenharia Web • Santane Growth</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Botões Flutuantes Oficiais (Instagram Gradiente + WhatsApp) -->
+  <div class="floating-actions" aria-label="Canais rápidos de contato">
+    <a
+      href="https://www.instagram.com/matellimotors/"
+      class="float-btn float-btn--instagram"
+      data-brand-instagram
+      aria-label="Seguir Matelli Motors no Instagram"
+    >
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" stroke-width="2"></rect>
+        <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2"></circle>
+        <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"></circle>
+      </svg>
+    </a>
+
+    <a
+      href="#visita"
+      class="float-btn float-btn--whatsapp"
+      data-wa-action="general"
+      aria-label="Falar com a Matelli Motors no WhatsApp"
+    >
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path
+          d="M20 11.8A8 8 0 0 1 8.4 19L4 20l1.1-4.2A8 8 0 1 1 20 11.8Z"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linejoin="round"
+        ></path>
+        <path
+          d="M9.3 9.2c.2-.4.5-.5.8-.3l1.1.8c.2.2.3.5.1.8l-.4.6c.4.8 1.1 1.5 1.9 1.9l.6-.4c.3-.2.6-.1.8.1l.8 1.1c.2.3.1.6-.3.8-.8.4-1.9.3-3.1-.5a7.3 7.3 0 0 1-2.8-2.8c-.6-1-.7-1.6-.5-2.1Z"
+          fill="currentColor"
+        ></path>
+      </svg>
+    </a>
+  </div>
+
+  <!-- Banner de Cookies & Conformidade LGPD -->
+  <div
+    id="cookie-banner"
+    class="cookie-banner"
+    role="region"
+    aria-label="Aviso de Privacidade e Cookies"
+    aria-hidden="true"
+  >
+    <div class="cookie-banner__content">
+      <strong class="cookie-banner__title">Sua privacidade importa (LGPD)</strong>
+      <p class="cookie-banner__text">
+        Utilizamos armazenamento local estritamente necessário para lembrar sua preferência de tema e
+        melhorar sua navegação. Saiba mais em nossa
+        <button type="button" class="cookie-banner__link" data-open-legal="privacy">Política de Privacidade</button>
+        e
+        <button type="button" class="cookie-banner__link" data-open-legal="cookies">Política de Cookies</button>.
+      </p>
+    </div>
+    <div class="cookie-banner__actions">
+      <button type="button" id="cookie-essential-btn" class="btn btn--secondary btn--sm">
+        Apenas essenciais
+      </button>
+      <button type="button" id="cookie-accept-btn" class="btn btn--primary btn--sm">
+        Aceitar
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal Legal (LGPD, Cookies e Termos) -->
+  <div id="legal-backdrop" class="ui-backdrop" aria-hidden="true"></div>
+  <div
+    id="legal-modal"
+    class="modal-shell"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="legal-modal-title"
+    aria-hidden="true"
+  >
+    <div class="modal-card">
+      <div class="modal-card__header">
+        <h3 id="legal-modal-title" class="modal-card__title">Privacidade e Transparência</h3>
+        <button
+          type="button"
+          class="btn btn--ghost btn--icon"
+          data-close-legal
+          aria-label="Fechar janela"
+        >
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+          </svg>
+        </button>
+      </div>
+      <div id="legal-modal-body" class="modal-card__body"></div>
+      <div class="modal-card__footer">
+        <button type="button" class="btn btn--primary btn--sm" data-close-legal>Entendi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ponto de Entrada Modular (ES6 Modules) -->
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
