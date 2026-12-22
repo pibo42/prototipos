@@ -35,8 +35,8 @@ export const SiteConfig = deepFreeze({
   // SUPABASE (Somente URL + chave pública anon/publishable — NUNCA service_role)
   // =========================================================================
   SUPABASE: {
-    URL: 'SUA_URL_DO_SUPABASE_AQUI',
-    ANON_KEY: 'SUA_CHAVE_ANON_PUBLICA_AQUI',
+    URL: 'https://tjmnllntbeervrnfzten.supabase.co',
+    ANON_KEY: 'sb_publishable_NAnxJBgymiMp9GVnbwg_-Q_SwrXdogf',
     TABLE_VEHICLES: 'vehicles',
     STORAGE_BUCKET: 'vehicle-photos',
   },

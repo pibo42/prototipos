@@ -173,7 +173,6 @@
       </nav>
 
       <div class="site-header__actions">
-        <!-- Botão de Tema com Contraste Invertido e Troca Determinística Sol/Lua -->
         <button
           type="button"
           class="theme-toggle-btn"
@@ -241,43 +240,52 @@
 
   <main id="main-content">
     <!-- =====================================================================
-         SEÇÃO 1: HERO CINEMATOGRÁFICO (STICKY + SCROLL GPU 60FPS)
+         SEÇÃO 1: HERO CINEMATOGRÁFICO (SHOWROOM DE FUNDO + CAMADA NATAL GPU)
          ===================================================================== -->
     <section id="hero-wrapper" class="hero-wrapper" aria-label="Apresentação Matelli Motors">
       <div class="hero-stage">
         <div class="hero-bg-layer" aria-hidden="true">
-          <!-- Fundo arquitetônico escandinavo em SVG (0ms de rede, funciona no Escuro e no Claro) -->
-          <svg class="hero-bg-img" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none">
-            <defs>
-              <linearGradient id="hero-beam-1" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#1C6BBA" stop-opacity="0.28"></stop>
-                <stop offset="55%" stop-color="#C8A96A" stop-opacity="0.12"></stop>
-                <stop offset="100%" stop-color="#0B0D0F" stop-opacity="0"></stop>
-              </linearGradient>
-              <pattern id="hero-grid" width="64" height="64" patternUnits="userSpaceOnUse">
-                <path d="M 64 0 L 0 0 0 64" fill="none" stroke="currentColor" stroke-opacity="0.06" stroke-width="1"></path>
-              </pattern>
-            </defs>
-            <rect width="1440" height="900" fill="url(#hero-grid)"></rect>
-            <ellipse cx="1060" cy="340" rx="540" ry="320" fill="url(#hero-beam-1)"></ellipse>
-            <!-- Silhueta automotiva minimalista de estúdio à direita -->
-            <g opacity="0.24" stroke="#C8A96A" stroke-width="1.6">
-              <path d="M680 620 C705 540 770 505 875 495 L995 430 C1085 410 1235 414 1320 468 L1405 504 C1440 520 1455 552 1455 612"></path>
-              <circle cx="885" cy="620" r="64"></circle>
-              <circle cx="885" cy="620" r="24"></circle>
-              <circle cx="1310" cy="620" r="64"></circle>
-              <circle cx="1310" cy="620" r="24"></circle>
-              <line x1="620" y1="688" x2="1440" y2="688" stroke-dasharray="6 10"></line>
-            </g>
-          </svg>
+          <img
+            class="hero-bg-img"
+            src="./assets/img/showroom.jpg"
+            alt=""
+            fetchpriority="high"
+            decoding="async"
+          >
         </div>
         <div class="hero-vignette" aria-hidden="true"></div>
 
+        <!-- Camada visual sutil de Natal Nórdico (controlada por CHRISTMAS_THEME em site.config.js) -->
+        <div class="hero-christmas-layer" aria-hidden="true">
+          <span class="christmas-flake christmas-flake--1"></span>
+          <span class="christmas-flake christmas-flake--2"></span>
+          <span class="christmas-flake christmas-flake--3"></span>
+          <span class="christmas-flake christmas-flake--4"></span>
+          <span class="christmas-flake christmas-flake--5"></span>
+          <span class="christmas-flake christmas-flake--6"></span>
+          <span class="christmas-flake christmas-flake--7"></span>
+          <span class="christmas-flake christmas-flake--8"></span>
+        </div>
+
         <div class="container">
           <div class="hero-content">
-            <div class="hero-tag">
-              <span class="hero-tag__dot" aria-hidden="true"></span>
-              <span>LOJA FÍSICA 100% VOLVO • RIBEIRÃO PRETO — ENVIO PARA TODO O BRASIL</span>
+            <div class="hero-tags-row">
+              <div class="hero-tag">
+                <span class="hero-tag__dot" aria-hidden="true"></span>
+                <span>LOJA FÍSICA 100% VOLVO • RIBEIRÃO PRETO — ENVIO PARA TODO O BRASIL</span>
+              </div>
+
+              <div class="hero-christmas-pill">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path
+                    d="M12 2.5v19M2.5 12h19M5.3 5.3l13.4 13.4M18.7 5.3L5.3 18.7"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                  ></path>
+                </svg>
+                <span>Natal Signature Matelli</span>
+              </div>
             </div>
 
             <h1 class="hero-title">
@@ -349,8 +357,8 @@
               Seminovos Volvo com Padrão Signature Matelli
             </h2>
             <p class="section-subtitle">
-              Filtre por carroceria, motorização híbrida T8, 100% elétrico ou nossa curadoria especial
-              de outras marcas. Cada card leva você direto ao Raio-X ou ao WhatsApp com o veículo selecionado.
+              Unidades selecionadas por procedência, histórico preventivo e acabamento de coleção,
+              prontas para visita em Ribeirão Preto ou envio segurado para todo o Brasil.
             </p>
           </div>
 
@@ -358,10 +366,10 @@
           <div class="signature-seal" aria-hidden="true">
             <svg class="signature-seal__ring" viewBox="0 0 120 120">
               <defs>
-                <path id="signature-circle-path" d="M 60, 60 m -44, 0 a 44,44 0 1,1 88,0 a 44,44 0 1,1 -88,0"></path>
+                <path id="signature-circle-path" d="M 60, 60 m -45, 0 a 45,45 0 1,1 90,0 a 45,45 0 1,1 -90,0"></path>
               </defs>
               <text>
-                <textPath href="#signature-circle-path">
+                <textPath href="#signature-circle-path" startOffset="0%">
                   • PADRÃO SIGNATURE MATELLI • CURADORIA VOLVO
                 </textPath>
               </text>
@@ -378,10 +386,6 @@
 
         <div id="showroom-filters" class="filter-bar" role="group" aria-label="Filtrar veículos por categoria"></div>
 
-        <div class="showroom-status-bar">
-          <span id="showroom-status-count">Carregando estoque oficial...</span>
-        </div>
-
         <div id="showroom-grid" class="vehicle-grid" aria-live="polite"></div>
       </div>
     </section>
@@ -395,8 +399,8 @@
           <span class="eyebrow">TRANSPARÊNCIA MECÂNICA</span>
           <h2 id="raiox-heading" class="section-title">Raio-X Interativo por Veículo</h2>
           <p class="section-subtitle">
-            Escolha qualquer unidade do estoque e clique nos 4 pontos numerados para conferir mecânica,
-            laudo cautelar, cabine e os detalhes do Padrão Signature Matelli.
+            Selecione uma unidade e explore os 4 pontos de inspeção: conjunto mecânico, laudo cautelar,
+            acabamento da cabine e preparação Signature Matelli.
           </p>
         </div>
 
@@ -435,7 +439,7 @@
               <div>
                 <span id="raiox-point-tag" class="badge badge--champagne">INSPEÇÃO</span>
               </div>
-              <h3 id="raiox-point-title" class="raiox-detail__title">Carregando ponto técnico...</h3>
+              <h3 id="raiox-point-title" class="raiox-detail__title">Inspeção Matelli</h3>
               <p id="raiox-point-summary" class="raiox-detail__summary"></p>
             </div>
 
@@ -492,8 +496,8 @@
           <span class="eyebrow">DECISÃO BASEADA EM DADOS</span>
           <h2 id="comparador-heading" class="section-title">Comparador de Seminovos Volvo</h2>
           <p class="section-subtitle">
-            Coloque dois modelos lado a lado e compare porta-malas, desempenho, eficiência, disponibilidade
-            real no estoque e o ponto de atenção técnico da nossa equipe.
+            Compare lado a lado porta-malas, desempenho, eficiência, disponibilidade atual
+            e os pontos técnicos que nossa equipe avalia em cada modelo.
           </p>
         </div>
 
@@ -556,6 +560,16 @@
           <span class="eyebrow">COMUNIDADE @MATELLIMOTORS</span>
           <h2 class="section-title">O que apaixonados por Volvo comentam sobre nosso padrão</h2>
         </div>
+
+        <figure class="feedback-proof-wrap reveal-up">
+          <img
+            class="feedback-proof-img"
+            src="./assets/img/feedback.jpg"
+            alt="Comentários reais de seguidores e compradores no perfil @matellimotors"
+            loading="lazy"
+            decoding="async"
+          >
+        </figure>
 
         <div id="testimonials-grid" class="testimonials-grid reveal-up"></div>
       </div>

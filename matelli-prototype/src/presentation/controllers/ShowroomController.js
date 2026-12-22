@@ -1,9 +1,13 @@
 /**
  * Controlador de Apresentação: ShowroomController
- * Camada: Presentation (gerencia filtros, cards de estoque, placeholders e estado vazio).
+ * Camada: Presentation (gerencia filtros, cards de estoque, galeria Exterior/Interior,
+ * ampliação via Lightbox e placeholders).
  * Responsabilidade: renderizar entidades `Vehicle` com zero `innerHTML` (OWASP XSS),
- * atualizar contadores por categoria e delegar cliques de Raio-X e WhatsApp.
+ * alternar foto externa/interna no próprio card, ampliar fotos ao clicar e delegar
+ * cliques de Raio-X e WhatsApp.
  */
+
+import { LightboxController } from './LightboxController.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -35,7 +39,7 @@ function createSvg(viewBox, className, shapes = []) {
 }
 
 /**
- * Silhueta minimalista escandinava para veículos que ainda não possuem foto no Supabase.
+ * Silhueta minimalista escandinava para veículos que ainda não possuem foto cadastrada.
  */
 function buildPlaceholderSilhouette(bodyType) {
   const isLowProfile = bodyType === 'perua-sedan';
@@ -137,6 +141,21 @@ function buildScanIcon() {
   ]);
 }
 
+function buildExpandIcon() {
+  return createSvg('0 0 24 24', '', [
+    {
+      tag: 'path',
+      attrs: {
+        d: 'M15 4h5v5M9 20H4v-5M20 4l-6 6M4 20l6-6',
+        stroke: 'currentColor',
+        'stroke-width': '2',
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round',
+      },
+    },
+  ]);
+}
+
 function buildWhatsAppIcon() {
   return createSvg('0 0 24 24', '', [
     {
@@ -161,6 +180,7 @@ function buildWhatsAppIcon() {
 export class ShowroomController {
   #config;
   #whatsAppService;
+  #lightbox;
   #filtersContainer;
   #gridContainer;
   #statusCountEl;
@@ -168,12 +188,13 @@ export class ShowroomController {
 
   #vehicles;
   #activeFilter;
-  #dataSource;
+  #activeMediaByVehicleId;
   #isBound;
 
   constructor({
     config,
     whatsAppService,
+    lightbox = LightboxController.getInstance(),
     filtersContainer = document.getElementById('showroom-filters'),
     gridContainer = document.getElementById('showroom-grid'),
     statusCountEl = document.getElementById('showroom-status-count'),
@@ -185,6 +206,7 @@ export class ShowroomController {
 
     this.#config = config;
     this.#whatsAppService = whatsAppService;
+    this.#lightbox = lightbox;
     this.#filtersContainer = filtersContainer;
     this.#gridContainer = gridContainer;
     this.#statusCountEl = statusCountEl;
@@ -192,15 +214,20 @@ export class ShowroomController {
 
     this.#vehicles = [];
     this.#activeFilter = 'all';
-    this.#dataSource = 'fallback';
+    this.#activeMediaByVehicleId = new Map();
     this.#isBound = false;
   }
 
   /**
-   * Conecta os listeners delegados para filtros e ações dos cards.
+   * Conecta os listeners delegados para filtros, troca Exterior/Interior, zoom e ações dos cards.
    */
   init() {
     if (this.#isBound) return;
+
+    // Mantém limpa qualquer barra técnica residual caso ainda exista no HTML
+    if (this.#statusCountEl) {
+      this.#statusCountEl.textContent = '';
+    }
 
     this.#filtersContainer?.addEventListener('click', (event) => {
       const btn = event.target.closest('[data-filter-key]');
@@ -212,6 +239,18 @@ export class ShowroomController {
       const resetBtn = event.target.closest('[data-reset-filter]');
       if (resetBtn) {
         this.applyFilter('all');
+        return;
+      }
+
+      const mediaBtn = event.target.closest('[data-card-media-view]');
+      if (mediaBtn) {
+        this.#handleCardMediaSwitch(mediaBtn);
+        return;
+      }
+
+      const zoomTrigger = event.target.closest('[data-card-zoom], .vehicle-card__img.is-zoomable');
+      if (zoomTrigger) {
+        this.#handleCardZoom(zoomTrigger);
         return;
       }
 
@@ -229,7 +268,7 @@ export class ShowroomController {
   }
 
   /**
-   * Exibe cards skeleton leves enquanto os veículos são carregados do Supabase.
+   * Exibe cards skeleton leves enquanto os veículos são carregados.
    */
   renderLoadingSkeletons(count = 6) {
     if (!this.#gridContainer) return;
@@ -272,9 +311,8 @@ export class ShowroomController {
   /**
    * Recebe a lista de entidades Vehicle e renderiza filtros + showroom completo.
    */
-  setVehicles(vehicles, source = 'fallback') {
+  setVehicles(vehicles) {
     this.#vehicles = Array.isArray(vehicles) ? [...vehicles] : [];
-    this.#dataSource = source;
     this.#renderFilterPills();
     this.#renderGrid();
   }
@@ -284,6 +322,118 @@ export class ShowroomController {
     this.#activeFilter = validKey;
     this.#updateFilterPillsState();
     this.#renderGrid();
+  }
+
+  // =========================================================================
+  // TROCA INSTANTÂNEA DE FOTO EXTERIOR / INTERIOR E AMPLIAÇÃO (LIGHTBOX)
+  // =========================================================================
+
+  #handleCardZoom(triggerEl) {
+    const card = triggerEl.closest('[data-vehicle-id]');
+    if (!card) return;
+
+    const vehicleId = card.getAttribute('data-vehicle-id');
+    const vehicle = this.#vehicles.find((item) => item.id === vehicleId);
+    if (!vehicle || vehicle.galleryPhotos.length === 0) return;
+
+    const savedView = this.#activeMediaByVehicleId.get(vehicleId);
+    const activeView =
+      savedView === 'interior' && vehicle.hasInteriorPhoto
+        ? 'interior'
+        : vehicle.hasPhoto
+          ? 'exterior'
+          : 'interior';
+
+    this.#lightbox.openVehicle(vehicle, activeView, triggerEl);
+  }
+
+  #handleCardMediaSwitch(btn) {
+    const viewKey = btn.getAttribute('data-card-media-view');
+    const card = btn.closest('[data-vehicle-id]');
+    if (!card || !viewKey) return;
+
+    const vehicleId = card.getAttribute('data-vehicle-id');
+    const vehicle = this.#vehicles.find((item) => item.id === vehicleId);
+    if (!vehicle) return;
+
+    const targetUrl = viewKey === 'interior' ? vehicle.interiorImageUrl : vehicle.imageUrl;
+    if (!targetUrl) return;
+
+    this.#activeMediaByVehicleId.set(vehicleId, viewKey);
+
+    // Atualiza somente o elemento de imagem dentro do card (zero reflow de grid)
+    const mediaContainer = card.querySelector('.vehicle-card__media');
+    const currentImg = mediaContainer?.querySelector('.vehicle-card__img');
+    const viewLabel = viewKey === 'interior' ? 'Interior' : 'Exterior';
+
+    if (currentImg) {
+      currentImg.src = targetUrl;
+      currentImg.alt = `${vehicle.title} ${vehicle.year} (${viewLabel}) — Matelli Motors`;
+    } else if (mediaContainer) {
+      const placeholder = mediaContainer.querySelector('.vehicle-card__placeholder');
+      const freshImg = this.#buildCardImageElement(vehicle, viewKey, targetUrl);
+      if (placeholder) {
+        placeholder.replaceWith(freshImg);
+      } else {
+        mediaContainer.prepend(freshImg);
+      }
+    }
+
+    // Atualiza estado ativo dos botões do seletor neste card
+    card.querySelectorAll('[data-card-media-view]').forEach((optionBtn) => {
+      const isCurrent = optionBtn.getAttribute('data-card-media-view') === viewKey;
+      optionBtn.classList.toggle('is-active', isCurrent);
+      optionBtn.setAttribute('aria-pressed', String(isCurrent));
+    });
+  }
+
+  #buildCardImageElement(vehicle, viewKey, url) {
+    const img = document.createElement('img');
+    img.className = 'vehicle-card__img is-zoomable';
+    img.src = url;
+    img.alt = `${vehicle.title} ${vehicle.year} (${viewKey === 'interior' ? 'Interior' : 'Exterior'}) — Matelli Motors`;
+    img.title = 'Clique para ampliar a foto';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+
+    img.addEventListener('error', () => {
+      const mediaWrap = img.closest('.vehicle-card__media');
+      mediaWrap?.querySelector('[data-card-zoom]')?.remove();
+      img.replaceWith(this.#buildPlaceholderElement(vehicle));
+    });
+
+    return img;
+  }
+
+  #buildZoomButton(vehicle) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'media-zoom-btn';
+    btn.setAttribute('data-card-zoom', 'true');
+    btn.setAttribute('aria-label', `Ampliar foto de ${vehicle.title}`);
+    btn.title = 'Ampliar foto';
+    btn.appendChild(buildExpandIcon());
+    return btn;
+  }
+
+  #buildMediaSwitcher(vehicle, activeView) {
+    const wrap = document.createElement('div');
+    wrap.className = 'media-switcher';
+    wrap.setAttribute('role', 'group');
+    wrap.setAttribute('aria-label', `Alternar fotos de ${vehicle.title}`);
+
+    vehicle.galleryPhotos.forEach((photo) => {
+      const isCurrent = photo.key === activeView;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `media-switcher__btn${isCurrent ? ' is-active' : ''}`;
+      btn.setAttribute('data-card-media-view', photo.key);
+      btn.setAttribute('aria-pressed', String(isCurrent));
+      btn.textContent = photo.label;
+      wrap.appendChild(btn);
+    });
+
+    return wrap;
   }
 
   // =========================================================================
@@ -337,7 +487,6 @@ export class ShowroomController {
     if (!this.#gridContainer) return;
 
     const filtered = this.#vehicles.filter((vehicle) => vehicle.matchesFilter(this.#activeFilter));
-    this.#updateStatusBar(filtered.length, this.#vehicles.length);
 
     if (filtered.length === 0) {
       this.#gridContainer.replaceChildren(this.#buildEmptyStateCard());
@@ -352,14 +501,6 @@ export class ShowroomController {
     this.#gridContainer.replaceChildren(fragment);
   }
 
-  #updateStatusBar(visibleCount, totalCount) {
-    if (!this.#statusCountEl) return;
-
-    const unitLabel = visibleCount === 1 ? 'unidade' : 'unidades';
-    const syncLabel = this.#dataSource === 'supabase' ? 'Estoque sincronizado em tempo real' : 'Catálogo oficial Matelli Motors';
-    this.#statusCountEl.textContent = `Exibindo ${visibleCount} de ${totalCount} ${unitLabel} • ${syncLabel}`;
-  }
-
   #buildPlaceholderElement(vehicle) {
     const placeholder = document.createElement('div');
     placeholder.className = 'vehicle-card__placeholder';
@@ -368,7 +509,7 @@ export class ShowroomController {
 
     const tag = document.createElement('span');
     tag.className = 'vehicle-card__placeholder-tag';
-    tag.textContent = 'FOTOS EM ESTÚDIO • PADRÃO SIGNATURE MATELLI';
+    tag.textContent = 'EM PREPARAÇÃO • PADRÃO SIGNATURE MATELLI';
 
     placeholder.append(svg, tag);
     return placeholder;
@@ -377,25 +518,23 @@ export class ShowroomController {
   #buildVehicleCard(vehicle) {
     const card = document.createElement('article');
     card.className = 'vehicle-card';
+    card.setAttribute('data-vehicle-id', vehicle.id);
 
-    // 1. Mídia (foto real do Supabase ou placeholder SVG elegante)
+    // 1. Mídia (Exterior / Interior com ampliação ou placeholder SVG elegante)
     const media = document.createElement('div');
     media.className = 'vehicle-card__media';
 
-    if (vehicle.hasPhoto) {
-      const img = document.createElement('img');
-      img.className = 'vehicle-card__img';
-      img.src = vehicle.imageUrl;
-      img.alt = `${vehicle.title} ${vehicle.year} — Matelli Motors`;
-      img.loading = 'lazy';
-      img.decoding = 'async';
+    const savedView = this.#activeMediaByVehicleId.get(vehicle.id);
+    const activeView =
+      savedView === 'interior' && vehicle.hasInteriorPhoto ? 'interior' : 'exterior';
+    const initialUrl =
+      activeView === 'interior'
+        ? vehicle.interiorImageUrl
+        : vehicle.imageUrl || vehicle.interiorImageUrl;
 
-      // Fallback automático se a imagem remota falhar
-      img.addEventListener('error', () => {
-        img.replaceWith(this.#buildPlaceholderElement(vehicle));
-      });
-
-      media.appendChild(img);
+    if (initialUrl) {
+      media.appendChild(this.#buildCardImageElement(vehicle, activeView, initialUrl));
+      media.appendChild(this.#buildZoomButton(vehicle));
     } else {
       media.appendChild(this.#buildPlaceholderElement(vehicle));
     }
@@ -414,6 +553,11 @@ export class ShowroomController {
 
     topBadges.append(statusBadge, powertrainBadge);
     media.appendChild(topBadges);
+
+    // Seletor Exterior / Interior quando o veículo possui ambas as fotos
+    if (vehicle.galleryPhotos.length > 1) {
+      media.appendChild(this.#buildMediaSwitcher(vehicle, activeView));
+    }
 
     // 2. Corpo do Card
     const body = document.createElement('div');
@@ -474,9 +618,10 @@ export class ShowroomController {
     const chipsWrap = document.createElement('div');
     chipsWrap.className = 'vehicle-card__chips';
 
-    const highlights = vehicle.highlights.length > 0
-      ? vehicle.highlights.slice(0, 3)
-      : ['Laudo Cautelar Aprovado', 'Padrão Signature Matelli'];
+    const highlights =
+      vehicle.highlights.length > 0
+        ? vehicle.highlights.slice(0, 3)
+        : ['Laudo Cautelar Aprovado', 'Padrão Signature Matelli'];
 
     highlights.forEach((text) => {
       const chip = document.createElement('span');

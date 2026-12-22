@@ -1,8 +1,10 @@
 /**
  * Camada de Apresentação: Componentes Reutilizáveis (UI Kit)
  * Depende de: tokens.css e base.css.
- * Responsabilidade: padronizar botões, badges, cards de veículos, placeholders,
- * selo giratório Signature, modais/drawers, botões flutuantes, LGPD e formulários.
+ * Responsabilidade: padronizar botões, badges, cards de veículos, seletor
+ * Exterior/Interior, placeholders, selo giratório Signature, modais/drawers,
+ * visualizador ampliado (Lightbox com setas), botões flutuantes, LGPD,
+ * formulários e acentos sazonais de Natal.
  */
 
 /* ===========================================================================
@@ -257,7 +259,7 @@
 }
 
 /* ===========================================================================
-   3. CARD DE VEÍCULO & PLACEHOLDER EDITORIAL ELEGANTE (SEM FOTO AINDA)
+   3. CARD DE VEÍCULO, SELETOR EXTERIOR/INTERIOR, ZOOM & PLACEHOLDER ELEGANTE
    =========================================================================== */
 .vehicle-card {
   display: flex;
@@ -292,11 +294,113 @@
   height: 100%;
   object-fit: cover;
   object-position: center;
-  transition: transform 600ms var(--ease-out-expo);
+  transition:
+    transform 600ms var(--ease-out-expo),
+    opacity var(--duration-fast) ease;
+}
+
+.vehicle-card__img.is-zoomable,
+.raiox-stage-media img.is-zoomable {
+  cursor: zoom-in;
 }
 
 .vehicle-card:hover .vehicle-card__img {
   transform: scale(1.035);
+}
+
+/* Botão discreto de ampliação (auxilia descoberta visual no desktop e celular) */
+.media-zoom-btn {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 4;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background-color: rgba(11, 13, 15, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #F8FAFC;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.36);
+  transition:
+    transform var(--duration-fast) var(--ease-out-expo),
+    background-color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease;
+}
+
+.media-zoom-btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+.media-zoom-btn:hover {
+  background-color: #FFFFFF;
+  border-color: #FFFFFF;
+  color: #0B0D0F;
+  transform: scale(1.06);
+}
+
+.media-zoom-btn--raiox {
+  top: 14px;
+  left: 14px;
+  right: auto;
+  bottom: auto;
+}
+
+/* Seletor flutuante Exterior / Interior (usado nos cards e no Raio-X) */
+.media-switcher {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background-color: rgba(11, 13, 15, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.36);
+}
+
+.media-switcher--raiox {
+  top: 14px;
+  right: 14px;
+  left: auto;
+  bottom: auto;
+}
+
+.media-switcher__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #CBD5E1;
+  transition:
+    background-color var(--duration-fast) ease,
+    color var(--duration-fast) ease;
+}
+
+.media-switcher__btn:hover {
+  color: #FFFFFF;
+}
+
+.media-switcher__btn.is-active {
+  background-color: #FFFFFF;
+  color: #0B0D0F;
 }
 
 /* Placeholder visual limpo enquanto a foto não é enviada pelo /admin.html */
@@ -347,6 +451,7 @@
   justify-content: space-between;
   gap: 8px;
   pointer-events: none;
+  z-index: 3;
 }
 
 .vehicle-card__top-badges .badge {
@@ -506,12 +611,12 @@
 }
 
 /* ===========================================================================
-   4. SELO CIRCULAR GIRATÓRIO (PADRÃO SIGNATURE MATELLI — GPU PURE)
+   4. SELO CIRCULAR GIRATÓRIO (PADRÃO SIGNATURE MATELLI — CORRIGIDO SEM CORTES)
    =========================================================================== */
 .signature-seal {
   position: relative;
-  width: 112px;
-  height: 112px;
+  width: 118px;
+  height: 118px;
   display: grid;
   place-items: center;
   border-radius: 50%;
@@ -524,23 +629,23 @@
 .signature-seal__ring {
   width: 100%;
   height: 100%;
-  animation: seal-spin 18s linear infinite;
+  animation: seal-spin 20s linear infinite;
   will-change: transform;
 }
 
 .signature-seal__ring text {
   fill: var(--accent-champagne);
   font-family: var(--font-mono);
-  font-size: 8.6px;
-  font-weight: 500;
-  letter-spacing: 2.2px;
+  font-size: 7.2px;
+  font-weight: 600;
+  letter-spacing: 1.35px;
   text-transform: uppercase;
 }
 
 .signature-seal__center {
   position: absolute;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
 }
 
 @keyframes seal-spin {
@@ -705,7 +810,203 @@
 }
 
 /* ===========================================================================
-   6. BOTÕES FLUTUANTES FIXOS (WHATSAPP + INSTAGRAM OFICIAL)
+   5.1 VISUALIZADOR AMPLIADO DE FOTOS (LIGHTBOX RESPONSIVO COM SETAS)
+   =========================================================================== */
+.photo-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  display: grid;
+  place-items: center;
+  padding: var(--space-5);
+  background-color: rgba(5, 7, 10, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--duration-base) ease, visibility var(--duration-base) ease;
+}
+
+.photo-lightbox.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.photo-lightbox__dialog {
+  position: relative;
+  width: 100%;
+  max-width: min(1140px, 94vw);
+  max-height: 92dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transform: translate3d(0, 14px, 0) scale(0.97);
+  transition: transform var(--duration-base) var(--ease-out-expo);
+}
+
+.photo-lightbox.is-open .photo-lightbox__dialog {
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.photo-lightbox__close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 6;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background-color: rgba(11, 13, 15, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #FFFFFF;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition:
+    background-color var(--duration-fast) ease,
+    color var(--duration-fast) ease,
+    transform var(--duration-fast) var(--ease-out-expo);
+}
+
+.photo-lightbox__close svg {
+  width: 20px;
+  height: 20px;
+}
+
+.photo-lightbox__close:hover {
+  background-color: #FFFFFF;
+  color: #0B0D0F;
+  transform: scale(1.06);
+}
+
+.photo-lightbox__figure {
+  margin: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  background-color: #0B0D0F;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72);
+}
+
+.photo-lightbox__stage {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #07090B;
+}
+
+.photo-lightbox__img {
+  width: 100%;
+  max-height: 76dvh;
+  object-fit: contain;
+  display: block;
+  background-color: #07090B;
+}
+
+.photo-lightbox__nav {
+  position: absolute;
+  top: 50%;
+  z-index: 5;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  transform: translate3d(0, -50%, 0);
+  background-color: rgba(11, 13, 15, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #FFFFFF;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48);
+  transition:
+    background-color var(--duration-fast) ease,
+    color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease,
+    transform var(--duration-fast) var(--ease-out-expo);
+}
+
+.photo-lightbox__nav svg {
+  width: 22px;
+  height: 22px;
+}
+
+.photo-lightbox__nav--prev {
+  left: 16px;
+}
+
+.photo-lightbox__nav--next {
+  right: 16px;
+}
+
+.photo-lightbox__nav:hover {
+  background-color: #FFFFFF;
+  border-color: #FFFFFF;
+  color: #0B0D0F;
+  transform: translate3d(0, -50%, 0) scale(1.07);
+}
+
+.photo-lightbox__nav:active {
+  transform: translate3d(0, -50%, 0) scale(0.96);
+}
+
+.photo-lightbox__nav[hidden] {
+  display: none !important;
+}
+
+.photo-lightbox__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  background-color: #11151C;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.photo-lightbox__info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.photo-lightbox__title {
+  font-family: var(--font-display);
+  font-size: 1.04rem;
+  font-weight: 700;
+  color: #F8FAFC;
+}
+
+.photo-lightbox__meta {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: #94A3B8;
+}
+
+.photo-lightbox__meta[hidden],
+.photo-lightbox__switcher[hidden] {
+  display: none !important;
+}
+
+.photo-lightbox__switcher {
+  position: static;
+  box-shadow: none;
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+/* ===========================================================================
+   6. BOTÕES FLUTUANTES FIXOS (WHATSAPP + INSTAGRAM COM ENQUADRAMENTO LIMPO)
    =========================================================================== */
 .floating-actions {
   position: fixed;
@@ -719,9 +1020,12 @@
 }
 
 .float-btn {
+  position: relative;
   width: 54px;
   height: 54px;
+  border: 0;
   border-radius: 50%;
+  overflow: hidden;
   display: grid;
   place-items: center;
   color: #FFFFFF;
@@ -748,7 +1052,11 @@
 
 .float-btn--instagram {
   background: var(--cta-instagram-gradient);
-  border: 1px solid rgba(255, 255, 255, 0.24);
+  background-origin: border-box;
+  background-clip: padding-box;
+  box-shadow:
+    var(--shadow-float),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.2);
 }
 
 /* ===========================================================================
@@ -926,9 +1234,62 @@
 }
 
 /* ===========================================================================
-   9. RESPONSIVIDADE DE COMPONENTES
+   9. ACENTOS NATALINOS SUTIS EM COMPONENTES (DESLIGA EM 1 LINHA NO CONFIG)
+   =========================================================================== */
+html[data-christmas="true"] .signature-seal {
+  border-color: rgba(223, 192, 128, 0.52);
+  box-shadow:
+    var(--shadow-card),
+    0 0 28px rgba(200, 169, 106, 0.14);
+}
+
+html[data-christmas="true"] .vehicle-card:hover {
+  border-color: var(--accent-champagne-border);
+}
+
+html[data-christmas="true"] .seasonal-banner__badge::before {
+  content: '✦';
+  color: var(--seasonal-accent);
+  font-size: 0.72rem;
+}
+
+/* ===========================================================================
+   10. RESPONSIVIDADE DE COMPONENTES
    =========================================================================== */
 @media (max-width: 768px) {
+  .photo-lightbox {
+    padding: var(--space-3);
+  }
+
+  .photo-lightbox__dialog {
+    max-width: 100%;
+    max-height: 94dvh;
+  }
+
+  .photo-lightbox__img {
+    max-height: 68dvh;
+  }
+
+  .photo-lightbox__nav {
+    width: 44px;
+    height: 44px;
+  }
+
+  .photo-lightbox__nav--prev {
+    left: 10px;
+  }
+
+  .photo-lightbox__nav--next {
+    right: 10px;
+  }
+
+  .photo-lightbox__footer {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: var(--space-4);
+    gap: var(--space-3);
+  }
+
   .cookie-banner {
     flex-direction: column;
     align-items: stretch;

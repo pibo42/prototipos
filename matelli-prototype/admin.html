@@ -45,7 +45,7 @@
         <h1 id="admin-login-heading" class="admin-auth-card__title">Painel Matelli Motors</h1>
         <p class="admin-auth-card__subtitle">
           Entre com sua conta administrativa do Supabase para gerenciar valores, quilometragem,
-          status e fotos do showroom.
+          status, ordem do showroom e fotos de exterior e interior.
         </p>
       </div>
 
@@ -413,7 +413,7 @@
           <article class="insight-card">
             <div class="insight-card__head">
               <h2 class="insight-card__title">Pendências Operacionais</h2>
-              <span class="badge badge--powertrain">Fotos &amp; Vitrine</span>
+              <span class="badge badge--powertrain">Exterior &amp; Interior</span>
             </div>
             <div id="admin-alerts-list" class="alerts-list"></div>
           </article>
@@ -424,7 +424,12 @@
           <div class="inventory-card__header">
             <div>
               <h2 id="inventory-table-heading" class="insight-card__title">Veículos Cadastrados</h2>
-              <span id="admin-inventory-count" class="form-hint">Carregando...</span>
+              <div class="inventory-card__meta-row">
+                <span id="admin-inventory-count" class="form-hint">Carregando...</span>
+                <span class="inventory-inline-tip">
+                  Arraste a ordem ou passe o mouse em Ano, KM, Valor e Status para editar direto
+                </span>
+              </div>
             </div>
 
             <div id="admin-status-tabs" class="inventory-tabs" role="group" aria-label="Filtrar tabela por status">
@@ -432,7 +437,7 @@
               <button type="button" class="inventory-tab" data-admin-filter="disponivel">Disponíveis</button>
               <button type="button" class="inventory-tab" data-admin-filter="reservado">Reservados</button>
               <button type="button" class="inventory-tab" data-admin-filter="vendido">Vendidos</button>
-              <button type="button" class="inventory-tab" data-admin-filter="sem-foto">Sem foto</button>
+              <button type="button" class="inventory-tab" data-admin-filter="sem-foto">Fotos pendentes</button>
             </div>
           </div>
 
@@ -440,6 +445,7 @@
             <table class="inventory-table">
               <thead>
                 <tr>
+                  <th class="th-order">Ordem</th>
                   <th>Veículo</th>
                   <th>Ano</th>
                   <th>Quilometragem</th>
@@ -457,7 +463,7 @@
   </div>
 
   <!-- =======================================================================
-       3. MODAL DE CADASTRO / EDIÇÃO DE VEÍCULO + UPLOAD DE FOTO
+       3. MODAL DE CADASTRO / EDIÇÃO DE VEÍCULO + UPLOAD EXTERIOR & INTERIOR
        ======================================================================= -->
   <div id="vehicle-modal-backdrop" class="ui-backdrop" aria-hidden="true"></div>
 
@@ -488,12 +494,12 @@
         <form id="vehicle-form" class="admin-form-grid" novalidate>
           <input type="hidden" id="vf-id">
 
-          <!-- Upload de Foto Principal (Supabase Storage) -->
+          <!-- Upload 1: Foto Exterior Principal -->
           <div class="form-field admin-form-grid__full">
-            <span class="form-label">Foto Principal do Veículo (JPG, PNG ou WebP até 2 MB)</span>
+            <span class="form-label">Foto Exterior — Capa do Card (JPG, PNG ou WebP até 2 MB)</span>
             <div class="photo-upload-box">
               <div id="vf-photo-preview" class="photo-upload-box__preview">
-                <span>Sem foto cadastrada</span>
+                <span>Sem foto exterior</span>
               </div>
               <div class="photo-upload-box__controls">
                 <input
@@ -504,22 +510,58 @@
                 >
                 <div class="photo-upload-box__buttons">
                   <button type="button" id="vf-photo-upload-btn" class="btn btn--primary btn--sm">
-                    Enviar Foto do Computador
+                    Enviar Foto Exterior
                   </button>
                   <button type="button" id="vf-photo-clear-btn" class="btn btn--ghost btn--sm">
-                    Remover Foto
+                    Remover Exterior
                   </button>
                 </div>
                 <div class="form-field">
-                  <label for="vf-image-url" class="sr-only">URL da imagem</label>
+                  <label for="vf-image-url" class="sr-only">URL da imagem exterior</label>
                   <input
                     type="url"
                     id="vf-image-url"
                     class="form-input"
-                    placeholder="Ou cole uma URL HTTPS / caminho em assets/img/..."
+                    placeholder="Ou cole uma URL HTTPS / caminho em assets/img/veiculos/..."
                   >
                 </div>
-                <span id="vf-photo-status" class="form-hint"></span>
+                <span id="vf-photo-status" class="form-hint" aria-live="polite"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Upload 2: Foto Interior / Cabine -->
+          <div class="form-field admin-form-grid__full">
+            <span class="form-label">Foto Interior — Cabine &amp; Raio-X Ponto 3 (JPG, PNG ou WebP até 2 MB)</span>
+            <div class="photo-upload-box">
+              <div id="vf-interior-photo-preview" class="photo-upload-box__preview">
+                <span>Sem foto do interior</span>
+              </div>
+              <div class="photo-upload-box__controls">
+                <input
+                  type="file"
+                  id="vf-interior-photo-file"
+                  class="file-input-hidden"
+                  accept="image/jpeg,image/png,image/webp"
+                >
+                <div class="photo-upload-box__buttons">
+                  <button type="button" id="vf-interior-photo-upload-btn" class="btn btn--secondary btn--sm">
+                    Enviar Foto Interior
+                  </button>
+                  <button type="button" id="vf-interior-photo-clear-btn" class="btn btn--ghost btn--sm">
+                    Remover Interior
+                  </button>
+                </div>
+                <div class="form-field">
+                  <label for="vf-interior-image-url" class="sr-only">URL da imagem do interior</label>
+                  <input
+                    type="url"
+                    id="vf-interior-image-url"
+                    class="form-input"
+                    placeholder="Ou cole uma URL HTTPS / caminho em assets/img/veiculos/..."
+                  >
+                </div>
+                <span id="vf-interior-photo-status" class="form-hint" aria-live="polite"></span>
               </div>
             </div>
           </div>
@@ -593,12 +635,12 @@
 
           <div class="form-field">
             <label for="vf-color" class="form-label">Cor Externa</label>
-            <input type="text" id="vf-color" class="form-input" placeholder="Ex: Branco Perolizado">
+            <input type="text" id="vf-color" class="form-input" placeholder="Ex: Azul Denim">
           </div>
 
           <div class="form-field">
             <label for="vf-interior" class="form-label">Interior / Acabamento</label>
-            <input type="text" id="vf-interior" class="form-input" placeholder="Ex: Couro Âmbar • 7 Lugares">
+            <input type="text" id="vf-interior" class="form-input" placeholder="Ex: Couro Claro Blond">
           </div>
 
           <div class="form-field admin-form-grid__full">

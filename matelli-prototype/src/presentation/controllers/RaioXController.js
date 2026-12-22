@@ -1,12 +1,33 @@
 /**
  * Controlador de Apresentação: RaioXController
  * Camada: Presentation (inspeção técnica interativa por veículo).
- * Responsabilidade: gerenciar seletor de unidades, 4 hotspots clicáveis,
- * ficha técnica resumida, CTA contextualizado no WhatsApp e gaveta mobile.
+ * Responsabilidade: gerenciar seletor de unidades, alternância Exterior/Interior
+ * (manual e automática no Ponto 3), ampliação da foto via Lightbox, 4 hotspots
+ * clicáveis, ficha técnica, CTA no WhatsApp e gaveta mobile.
  */
+
+import { LightboxController } from './LightboxController.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const MOBILE_DRAWER_BREAKPOINT = 960;
+const INTERIOR_POINT_INDEX = 2; // Ponto 3 (índice 2): Cabine & Conforto
+
+function buildExpandIcon() {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('aria-hidden', 'true');
+
+  const path = document.createElementNS(SVG_NS, 'path');
+  path.setAttribute('d', 'M15 4h5v5M9 20H4v-5M20 4l-6 6M4 20l6-6');
+  path.setAttribute('stroke', 'currentColor');
+  path.setAttribute('stroke-width', '2');
+  path.setAttribute('stroke-linecap', 'round');
+  path.setAttribute('stroke-linejoin', 'round');
+
+  svg.appendChild(path);
+  return svg;
+}
 
 /**
  * Cria a silhueta técnica SVG para unidades que ainda estão sem foto cadastrada.
@@ -83,8 +104,10 @@ function buildStagePlaceholder(vehicle) {
 
 export class RaioXController {
   #whatsAppService;
+  #lightbox;
   #sectionEl;
   #selectorContainer;
+  #stageCardEl;
   #stageMediaEl;
   #hotspotsLayerEl;
   #captionTitleEl;
@@ -102,10 +125,12 @@ export class RaioXController {
   #vehicles;
   #activeVehicle;
   #activePointIndex;
+  #activeMediaView;
   #isBound;
 
   constructor({
     whatsAppService,
+    lightbox = LightboxController.getInstance(),
     sectionEl = document.getElementById('raiox'),
     selectorContainer = document.getElementById('raiox-selector'),
     stageMediaEl = document.getElementById('raiox-stage-media'),
@@ -127,9 +152,11 @@ export class RaioXController {
     }
 
     this.#whatsAppService = whatsAppService;
+    this.#lightbox = lightbox;
     this.#sectionEl = sectionEl;
     this.#selectorContainer = selectorContainer;
     this.#stageMediaEl = stageMediaEl;
+    this.#stageCardEl = stageMediaEl?.parentElement || null;
     this.#hotspotsLayerEl = hotspotsLayerEl;
     this.#captionTitleEl = captionTitleEl;
     this.#captionMetaEl = captionMetaEl;
@@ -146,11 +173,12 @@ export class RaioXController {
     this.#vehicles = [];
     this.#activeVehicle = null;
     this.#activePointIndex = 0;
+    this.#activeMediaView = 'exterior';
     this.#isBound = false;
   }
 
   /**
-   * Conecta os eventos delegados de seleção de carro, hotspots, abas e gaveta mobile.
+   * Conecta os eventos delegados de seleção de carro, Exterior/Interior, zoom, hotspots, abas e gaveta mobile.
    */
   init() {
     if (this.#isBound) return;
@@ -163,7 +191,35 @@ export class RaioXController {
       this.selectVehicleById(id, { openDrawerOnMobile: false });
     });
 
-    // 2. Clique nos hotspots sobre a foto/silhueta
+    // 2. Alternância Exterior/Interior e ampliação em tela cheia no palco
+    this.#stageCardEl?.addEventListener('click', (event) => {
+      const viewBtn = event.target.closest('[data-raiox-media-view]');
+      if (viewBtn) {
+        const nextView = viewBtn.getAttribute('data-raiox-media-view');
+        this.setMediaView(nextView);
+        return;
+      }
+
+      // Cliques nos 4 pontos numerados pertencem ao listener de hotspots
+      if (event.target.closest('[data-point-index]')) {
+        return;
+      }
+
+      const zoomBtn = event.target.closest('[data-raiox-zoom]');
+      const clickedPhotoArea =
+        event.target === this.#hotspotsLayerEl ||
+        Boolean(event.target.closest('.raiox-stage-media img.is-zoomable'));
+
+      if ((zoomBtn || clickedPhotoArea) && this.#activeVehicle?.galleryPhotos.length > 0) {
+        this.#lightbox.openVehicle(
+          this.#activeVehicle,
+          this.#activeMediaView,
+          zoomBtn || event.target
+        );
+      }
+    });
+
+    // 3. Clique nos hotspots sobre a foto/silhueta
     this.#hotspotsLayerEl?.addEventListener('click', (event) => {
       const dot = event.target.closest('[data-point-index]');
       if (!dot) return;
@@ -173,7 +229,7 @@ export class RaioXController {
       }
     });
 
-    // 3. Clique nas abas 01..04 dentro do painel lateral / gaveta
+    // 4. Clique nas abas 01..04 dentro do painel lateral / gaveta
     this.#tabsContainer?.addEventListener('click', (event) => {
       const tab = event.target.closest('[data-point-index]');
       if (!tab) return;
@@ -183,7 +239,7 @@ export class RaioXController {
       }
     });
 
-    // 4. Fechamento da gaveta mobile
+    // 5. Fechamento da gaveta mobile
     this.#drawerCloseBtn?.addEventListener('click', () => this.closeMobileDrawer());
     this.#backdropEl?.addEventListener('click', () => this.closeMobileDrawer());
 
@@ -193,7 +249,7 @@ export class RaioXController {
       }
     });
 
-    // Garante que a gaveta e a trava de scroll sejam limpas ao passar para desktop
+    // Limpa a gaveta e a trava de scroll ao redimensionar para desktop
     window.addEventListener(
       'resize',
       () => {
@@ -219,7 +275,7 @@ export class RaioXController {
   }
 
   /**
-   * Método público chamado pelo ShowroomController quando o usuário clica em "Ver Raio-X".
+   * Método público chamado pelo ShowroomController ou ConciergeController ao clicar em "Ver Raio-X".
    */
   inspectVehicle(vehicle, { scrollIntoView = true } = {}) {
     if (!vehicle) return;
@@ -237,17 +293,42 @@ export class RaioXController {
 
     this.#activeVehicle = found;
     this.#activePointIndex = 0;
+    this.#activeMediaView = found.hasPhoto ? 'exterior' : found.hasInteriorPhoto ? 'interior' : 'exterior';
 
     this.#updateSelectorButtons();
+    this.#renderMediaSwitcher(found);
+    this.#renderZoomControl(found);
     this.#renderStage(found);
     this.#renderHotspots(found);
     this.#renderPointTabs(found);
     this.#renderSpecs(found);
     this.#updateWhatsAppLink(found);
-    this.selectPoint(0, { openDrawerOnMobile });
+    this.selectPoint(0, { openDrawerOnMobile, syncMedia: false });
   }
 
-  selectPoint(index, { openDrawerOnMobile = false } = {}) {
+  /**
+   * Alterna a foto exibida no palco do Raio-X entre Exterior e Interior.
+   */
+  setMediaView(viewKey) {
+    if (!this.#activeVehicle) return;
+
+    const targetView =
+      viewKey === 'interior' && this.#activeVehicle.hasInteriorPhoto
+        ? 'interior'
+        : this.#activeVehicle.hasPhoto
+          ? 'exterior'
+          : this.#activeVehicle.hasInteriorPhoto
+            ? 'interior'
+            : 'exterior';
+
+    if (targetView === this.#activeMediaView) return;
+
+    this.#activeMediaView = targetView;
+    this.#renderStage(this.#activeVehicle);
+    this.#updateMediaSwitcherState();
+  }
+
+  selectPoint(index, { openDrawerOnMobile = false, syncMedia = true } = {}) {
     if (!this.#activeVehicle) return;
 
     const points = this.#activeVehicle.raioxPoints;
@@ -256,6 +337,12 @@ export class RaioXController {
     const safeIndex = Math.min(Math.max(index, 0), points.length - 1);
     this.#activePointIndex = safeIndex;
     const point = points[safeIndex];
+
+    // Troca automática para a foto do Interior ao inspecionar o Ponto 3 (Cabine & Conforto)
+    if (syncMedia && this.#activeVehicle.hasPhoto && this.#activeVehicle.hasInteriorPhoto) {
+      const desiredView = safeIndex === INTERIOR_POINT_INDEX ? 'interior' : 'exterior';
+      this.setMediaView(desiredView);
+    }
 
     // Atualiza estados ativos dos hotspots e das abas
     this.#hotspotsLayerEl?.querySelectorAll('[data-point-index]').forEach((dot) => {
@@ -318,22 +405,92 @@ export class RaioXController {
     });
   }
 
+  #renderZoomControl(vehicle) {
+    if (!this.#stageCardEl) return;
+
+    const existing = this.#stageCardEl.querySelector('[data-raiox-zoom]');
+    if (existing) existing.remove();
+
+    if (vehicle.galleryPhotos.length === 0) return;
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'media-zoom-btn media-zoom-btn--raiox';
+    btn.setAttribute('data-raiox-zoom', 'true');
+    btn.setAttribute('aria-label', `Ampliar foto de ${vehicle.title}`);
+    btn.title = 'Ampliar foto';
+    btn.appendChild(buildExpandIcon());
+
+    this.#stageCardEl.appendChild(btn);
+  }
+
+  #renderMediaSwitcher(vehicle) {
+    if (!this.#stageCardEl) return;
+
+    const existing = this.#stageCardEl.querySelector('[data-raiox-media-switcher]');
+    if (existing) existing.remove();
+
+    if (vehicle.galleryPhotos.length <= 1) return;
+
+    const switcher = document.createElement('div');
+    switcher.className = 'media-switcher media-switcher--raiox';
+    switcher.setAttribute('data-raiox-media-switcher', 'true');
+    switcher.setAttribute('role', 'group');
+    switcher.setAttribute('aria-label', `Alternar fotos no Raio-X de ${vehicle.title}`);
+
+    vehicle.galleryPhotos.forEach((photo) => {
+      const isCurrent = photo.key === this.#activeMediaView;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `media-switcher__btn${isCurrent ? ' is-active' : ''}`;
+      btn.setAttribute('data-raiox-media-view', photo.key);
+      btn.setAttribute('aria-pressed', String(isCurrent));
+      btn.textContent = photo.label;
+      switcher.appendChild(btn);
+    });
+
+    this.#stageCardEl.appendChild(switcher);
+  }
+
+  #updateMediaSwitcherState() {
+    if (!this.#stageCardEl) return;
+
+    this.#stageCardEl.querySelectorAll('[data-raiox-media-view]').forEach((btn) => {
+      const isCurrent = btn.getAttribute('data-raiox-media-view') === this.#activeMediaView;
+      btn.classList.toggle('is-active', isCurrent);
+      btn.setAttribute('aria-pressed', String(isCurrent));
+    });
+  }
+
   #renderStage(vehicle) {
+    const targetUrl =
+      this.#activeMediaView === 'interior'
+        ? vehicle.interiorImageUrl || vehicle.imageUrl
+        : vehicle.imageUrl || vehicle.interiorImageUrl;
+
+    const viewLabel = this.#activeMediaView === 'interior' ? 'Interior' : 'Exterior';
+
     if (this.#stageMediaEl) {
-      if (vehicle.hasPhoto) {
+      if (targetUrl) {
         const img = document.createElement('img');
-        img.src = vehicle.imageUrl;
-        img.alt = `Raio-X técnico ${vehicle.title} ${vehicle.year}`;
+        img.className = 'is-zoomable';
+        img.src = targetUrl;
+        img.alt = `Raio-X técnico ${vehicle.title} ${vehicle.year} (${viewLabel})`;
+        img.title = 'Clique para ampliar a foto';
         img.loading = 'lazy';
         img.decoding = 'async';
 
         img.addEventListener('error', () => {
+          this.#stageCardEl?.querySelector('[data-raiox-zoom]')?.remove();
+          if (this.#hotspotsLayerEl) this.#hotspotsLayerEl.style.cursor = 'default';
           img.replaceWith(buildStagePlaceholder(vehicle));
         });
 
         this.#stageMediaEl.replaceChildren(img);
+        if (this.#hotspotsLayerEl) this.#hotspotsLayerEl.style.cursor = 'zoom-in';
       } else {
         this.#stageMediaEl.replaceChildren(buildStagePlaceholder(vehicle));
+        if (this.#hotspotsLayerEl) this.#hotspotsLayerEl.style.cursor = 'default';
       }
     }
 
@@ -342,7 +499,8 @@ export class RaioXController {
     }
 
     if (this.#captionMetaEl) {
-      this.#captionMetaEl.textContent = `${vehicle.formattedKm} • ${vehicle.formattedPrice}`;
+      const photoSuffix = targetUrl ? ` • ${viewLabel}` : '';
+      this.#captionMetaEl.textContent = `${vehicle.formattedKm} • ${vehicle.formattedPrice}${photoSuffix}`;
     }
   }
 

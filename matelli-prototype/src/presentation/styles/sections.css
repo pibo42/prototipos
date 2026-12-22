@@ -1,12 +1,12 @@
 /**
  * Camada de Apresentação: Layout das Seções da Página Pública (index.html)
  * Depende de: tokens.css, base.css e components.css.
- * Responsabilidade: organizar grid, ritmo visual, responsividade e camadas
- * de profundidade de todas as seções sem duplicar estilos de componentes.
+ * Responsabilidade: organizar grid, ritmo visual, responsividade, foto de
+ * fundo do showroom no Hero e camada sazonal de Natal ligável em 1 flag.
  */
 
 /* ===========================================================================
-   1. HERO CINEMATOGRÁFICO (PALCO STICKY 100% GPU — ZERO REFLOW)
+   1. HERO CINEMATOGRÁFICO (SHOWROOM DE FUNDO + PALCO STICKY 100% GPU)
    =========================================================================== */
 .hero-wrapper {
   position: relative;
@@ -30,40 +30,180 @@
 .hero-bg-layer {
   position: absolute;
   inset: 0;
-  z-index: -2;
-  background:
-    radial-gradient(circle at 78% 28%, var(--accent-nordic-soft) 0%, transparent 48%),
-    radial-gradient(circle at 20% 78%, var(--accent-champagne-soft) 0%, transparent 46%),
-    var(--hero-bg-base);
+  z-index: -3;
+  background-color: var(--hero-bg-base);
   transform-origin: center center;
   will-change: transform, opacity;
 }
 
+/* Foto real do Showroom com transparência levemente mais visível e leitura nítida */
 .hero-bg-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 58%;
-  opacity: var(--hero-img-opacity);
-  filter: var(--hero-img-filter);
+  object-position: center 54%;
+  opacity: 0.68;
+  filter: contrast(1.06) saturate(0.96);
   transition: opacity var(--duration-base) ease, filter var(--duration-base) ease;
+}
+
+html[data-theme="light"] .hero-bg-img {
+  opacity: 0.36;
+  filter: brightness(1.04) contrast(1.02) saturate(0.94);
 }
 
 .hero-vignette {
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: -2;
   background: var(--hero-vignette);
   transition: background var(--duration-base) ease;
   pointer-events: none;
 }
 
+/* ===========================================================================
+   1.1 CAMADA SAZONAL DE NATAL NÓRDICO (ATIVA SÓ COM data-christmas="true")
+   =========================================================================== */
+.hero-christmas-layer {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+html[data-christmas="true"] .hero-christmas-layer {
+  display: block;
+}
+
+/* Halo sutil pinheiro nórdico + dourado champanhe no topo e lateral do Hero */
+html[data-christmas="true"] .hero-christmas-layer::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 84% 14%, rgba(223, 192, 128, 0.2) 0%, transparent 40%),
+    radial-gradient(circle at 14% 86%, rgba(23, 69, 54, 0.28) 0%, transparent 46%);
+}
+
+/* Filete dourado discreto conectando o banner de Natal ao palco principal */
+html[data-christmas="true"] .hero-christmas-layer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(223, 192, 128, 0.65) 28%,
+    rgba(255, 245, 220, 0.85) 50%,
+    rgba(223, 192, 128, 0.65) 72%,
+    transparent 100%
+  );
+}
+
+/* Flocos minimalistas de inverno nórdico (100% GPU — translate3d + opacity) */
+.christmas-flake {
+  position: absolute;
+  top: -12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 248, 232, 0.92) 0%, rgba(223, 192, 128, 0.28) 70%, transparent 100%);
+  box-shadow: 0 0 8px rgba(223, 192, 128, 0.35);
+  will-change: transform, opacity;
+  animation: nordic-snow-fall var(--flake-duration, 14s) linear var(--flake-delay, 0s) infinite;
+}
+
+html[data-theme="light"] .christmas-flake {
+  background: radial-gradient(circle, rgba(166, 132, 67, 0.72) 0%, rgba(20, 51, 40, 0.18) 72%, transparent 100%);
+  box-shadow: 0 0 6px rgba(166, 132, 67, 0.26);
+}
+
+.christmas-flake--1 { left: 8%;  width: 5px; height: 5px; --flake-duration: 15s; --flake-delay: -2s; }
+.christmas-flake--2 { left: 19%; width: 4px; height: 4px; --flake-duration: 18s; --flake-delay: -7s; }
+.christmas-flake--3 { left: 31%; width: 6px; height: 6px; --flake-duration: 13s; --flake-delay: -4s; }
+.christmas-flake--4 { left: 46%; width: 4px; height: 4px; --flake-duration: 17s; --flake-delay: -11s; }
+.christmas-flake--5 { left: 58%; width: 5px; height: 5px; --flake-duration: 14s; --flake-delay: -3s; }
+.christmas-flake--6 { left: 71%; width: 6px; height: 6px; --flake-duration: 16s; --flake-delay: -9s; }
+.christmas-flake--7 { left: 83%; width: 4px; height: 4px; --flake-duration: 19s; --flake-delay: -5s; }
+.christmas-flake--8 { left: 92%; width: 5px; height: 5px; --flake-duration: 15s; --flake-delay: -12s; }
+
+@keyframes nordic-snow-fall {
+  0% {
+    transform: translate3d(0, -10px, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.78;
+  }
+  50% {
+    transform: translate3d(18px, 46vh, 0);
+    opacity: 0.56;
+  }
+  88% {
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate3d(-12px, 96vh, 0);
+    opacity: 0;
+  }
+}
+
+/* Selo discreto de Edição de Natal no Hero (só aparece com data-christmas="true") */
+.hero-christmas-pill {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: var(--space-4);
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, rgba(20, 51, 40, 0.88) 0%, rgba(28, 69, 54, 0.82) 100%);
+  border: 1px solid rgba(223, 192, 128, 0.45);
+  color: #F5E6C4;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.hero-christmas-pill svg {
+  width: 15px;
+  height: 15px;
+  color: #DFC080;
+  flex-shrink: 0;
+}
+
+html[data-christmas="true"] .hero-christmas-pill {
+  display: inline-flex;
+}
+
+/* ===========================================================================
+   1.2 CONTEÚDO PRINCIPAL DO HERO
+   =========================================================================== */
 .hero-content {
   position: relative;
   z-index: 2;
   max-width: 780px;
   padding-block: var(--space-8);
   will-change: transform, opacity;
+}
+
+.hero-tags-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: var(--space-5);
+}
+
+.hero-tags-row .hero-tag,
+.hero-tags-row .hero-christmas-pill {
+  margin-bottom: 0;
 }
 
 .hero-tag {
@@ -207,6 +347,10 @@
   box-shadow: var(--sheet-shadow);
 }
 
+html[data-christmas="true"] .showroom-sheet {
+  border-top-color: var(--accent-champagne-border);
+}
+
 /* ===========================================================================
    2. SHOWROOM INTERATIVO (CATÁLOGO FILTRÁVEL + SELO SIGNATURE)
    =========================================================================== */
@@ -318,14 +462,14 @@
   left: 16px;
   right: 16px;
   bottom: 16px;
-  z-index: 2;
+  z-index: 3;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   padding: 10px 14px;
   border-radius: var(--radius-md);
-  background-color: rgba(11, 13, 15, 0.76);
+  background-color: rgba(11, 13, 15, 0.78);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.14);
@@ -717,6 +861,13 @@
   border-radius: var(--radius-lg);
   background-color: var(--surface-card);
   border: 1px solid var(--border-subtle);
+}
+
+html[data-christmas="true"] .national-strip {
+  border-color: var(--accent-champagne-border);
+  background:
+    linear-gradient(90deg, rgba(20, 51, 40, 0.22) 0%, transparent 55%),
+    var(--surface-card);
 }
 
 .national-strip__label {
@@ -1136,8 +1287,8 @@
   }
 
   .signature-seal {
-    width: 92px;
-    height: 92px;
+    width: 96px;
+    height: 96px;
   }
 
   .vehicle-grid,

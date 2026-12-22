@@ -2,22 +2,23 @@
  * Controlador de Apresentação: AdminController
  * Camada: Presentation (cérebro operacional do painel /admin.html).
  * Responsabilidade: gerenciar autenticação Supabase, métricas (KPIs + Donut SVG),
- * alertas de pendências, busca rápida (Ctrl+K), CRUD de veículos e upload de fotos.
+ * alertas de pendências, busca rápida (Ctrl+K), edição direta inline (Ano, KM,
+ * Valor e Status), reordenação por drag-and-drop e upload duplo (Exterior/Interior).
  */
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
-
-const STATUS_BADGE_CLASS = Object.freeze({
-  disponivel: 'badge--available',
-  reservado: 'badge--reserved',
-  vendido: 'badge--sold',
-});
 
 const CURRENCY_FORMATTER = new Intl.NumberFormat('pt-BR', {
   style: 'currency',
   currency: 'BRL',
   maximumFractionDigits: 0,
 });
+
+const STATUS_OPTIONS = Object.freeze([
+  Object.freeze({ value: 'disponivel', label: 'Disponível' }),
+  Object.freeze({ value: 'reservado', label: 'Reservado' }),
+  Object.freeze({ value: 'vendido', label: 'Vendido' }),
+]);
 
 function createSvg(viewBox, className, shapes = []) {
   const svg = document.createElementNS(SVG_NS, 'svg');
@@ -53,12 +54,74 @@ function buildCameraPlaceholderIcon() {
   ]);
 }
 
+function buildDragGripIcon() {
+  return createSvg('0 0 16 16', 'order-drag-grip', [
+    { tag: 'circle', attrs: { cx: '5.5', cy: '3.5', r: '1.2', fill: 'currentColor' } },
+    { tag: 'circle', attrs: { cx: '10.5', cy: '3.5', r: '1.2', fill: 'currentColor' } },
+    { tag: 'circle', attrs: { cx: '5.5', cy: '8', r: '1.2', fill: 'currentColor' } },
+    { tag: 'circle', attrs: { cx: '10.5', cy: '8', r: '1.2', fill: 'currentColor' } },
+    { tag: 'circle', attrs: { cx: '5.5', cy: '12.5', r: '1.2', fill: 'currentColor' } },
+    { tag: 'circle', attrs: { cx: '10.5', cy: '12.5', r: '1.2', fill: 'currentColor' } },
+  ]);
+}
+
+function buildArrowIcon(direction) {
+  const pathD = direction === 'up' ? 'M4 10l4-4 4 4' : 'M4 6l4 4 4-4';
+  return createSvg('0 0 16 16', '', [
+    {
+      tag: 'path',
+      attrs: {
+        d: pathD,
+        stroke: 'currentColor',
+        'stroke-width': '1.8',
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round',
+      },
+    },
+  ]);
+}
+
+function buildPencilIcon() {
+  return createSvg('0 0 16 16', 'inline-edit-pencil', [
+    {
+      tag: 'path',
+      attrs: {
+        d: 'M11.6 2.4a1.4 1.4 0 0 1 2 2L5.5 12.5l-3 .7.7-3 8.4-7.8Z',
+        stroke: 'currentColor',
+        'stroke-width': '1.4',
+        'stroke-linejoin': 'round',
+      },
+    },
+  ]);
+}
+
+function buildChevronDownIcon() {
+  return createSvg('0 0 16 16', 'inline-status-chevron', [
+    {
+      tag: 'path',
+      attrs: {
+        d: 'M4 6l4 4 4-4',
+        stroke: 'currentColor',
+        'stroke-width': '1.8',
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round',
+      },
+    },
+  ]);
+}
+
 function parseHighlightsTextarea(rawText) {
   return String(rawText ?? '')
     .split(/\r?\n/)
     .map((line) => line.trim())
     .filter(Boolean)
     .slice(0, 6);
+}
+
+function parseDigits(rawValue) {
+  const digits = String(rawValue ?? '').replace(/[^\d]/g, '');
+  if (!digits) return Number.NaN;
+  return Number.parseInt(digits, 10);
 }
 
 export class AdminController {
@@ -72,10 +135,15 @@ export class AdminController {
   #editingVehicleId;
   #isDemoMode;
   #isSaving;
-  #isUploading;
+  #uploadingVariant;
   #isBound;
 
-  // Referências de DOM
+  // Estado de Drag-and-Drop da ordem do showroom
+  #draggedVehicleId;
+  #dragOverVehicleId;
+  #dropPosition;
+
+  // Referências de DOM — Autenticação
   #authScreen;
   #loginForm;
   #loginEmailInput;
@@ -85,6 +153,7 @@ export class AdminController {
   #demoNoticeEl;
   #enterDemoBtn;
 
+  // Referências de DOM — Shell e Navegação
   #shellEl;
   #sidebarEl;
   #sidebarBackdropEl;
@@ -94,12 +163,14 @@ export class AdminController {
   #userEmailEl;
   #logoutBtn;
 
+  // Referências de DOM — Topbar e Saúde
   #searchInput;
   #newVehicleBtn;
   #refreshBtn;
   #healthPillEl;
   #healthTextEl;
 
+  // Referências de DOM — KPIs e Insights
   #kpiTotalValue;
   #kpiTotalMeta;
   #kpiPortfolioValue;
@@ -114,21 +185,19 @@ export class AdminController {
   #donutLegendEl;
   #alertsListEl;
 
+  // Referências de DOM — Tabela
   #statusTabsEl;
   #inventoryCountEl;
   #tableBodyEl;
 
+  // Referências de DOM — Modal e Upload Duplo (Exterior / Interior)
   #modalBackdrop;
   #modalShell;
   #modalTitleEl;
   #vehicleForm;
   #formErrorEl;
   #formSubmitBtn;
-  #photoFileInput;
-  #photoUploadBtn;
-  #photoClearBtn;
-  #photoPreviewEl;
-  #photoStatusEl;
+  #photoControls;
   #toastStackEl;
 
   constructor({ config, supabaseClient, vehicleRepository } = {}) {
@@ -146,8 +215,12 @@ export class AdminController {
     this.#editingVehicleId = null;
     this.#isDemoMode = false;
     this.#isSaving = false;
-    this.#isUploading = false;
+    this.#uploadingVariant = null;
     this.#isBound = false;
+
+    this.#draggedVehicleId = null;
+    this.#dragOverVehicleId = null;
+    this.#dropPosition = 'after';
 
     this.#cacheDomElements();
   }
@@ -201,12 +274,33 @@ export class AdminController {
     this.#vehicleForm = document.getElementById('vehicle-form');
     this.#formErrorEl = document.getElementById('vf-error');
     this.#formSubmitBtn = document.getElementById('vf-submit-btn');
-    this.#photoFileInput = document.getElementById('vf-photo-file');
-    this.#photoUploadBtn = document.getElementById('vf-photo-upload-btn');
-    this.#photoClearBtn = document.getElementById('vf-photo-clear-btn');
-    this.#photoPreviewEl = document.getElementById('vf-photo-preview');
-    this.#photoStatusEl = document.getElementById('vf-photo-status');
     this.#toastStackEl = document.getElementById('admin-toast-stack');
+
+    // Mapa unificado dos dois slots de mídia (Exterior e Interior)
+    this.#photoControls = {
+      exterior: {
+        label: 'Foto exterior',
+        emptyText: 'Sem foto exterior',
+        urlInputId: 'vf-image-url',
+        urlInput: document.getElementById('vf-image-url'),
+        fileInput: document.getElementById('vf-photo-file'),
+        uploadBtn: document.getElementById('vf-photo-upload-btn'),
+        clearBtn: document.getElementById('vf-photo-clear-btn'),
+        previewEl: document.getElementById('vf-photo-preview'),
+        statusEl: document.getElementById('vf-photo-status'),
+      },
+      interior: {
+        label: 'Foto interior',
+        emptyText: 'Sem foto do interior',
+        urlInputId: 'vf-interior-image-url',
+        urlInput: document.getElementById('vf-interior-image-url'),
+        fileInput: document.getElementById('vf-interior-photo-file'),
+        uploadBtn: document.getElementById('vf-interior-photo-upload-btn'),
+        clearBtn: document.getElementById('vf-interior-photo-clear-btn'),
+        previewEl: document.getElementById('vf-interior-photo-preview'),
+        statusEl: document.getElementById('vf-interior-photo-status'),
+      },
+    };
   }
 
   /**
@@ -233,7 +327,7 @@ export class AdminController {
   }
 
   // =========================================================================
-  // 1. EVENTOS E ATALHOS DE TECLADO (CTRL + K / ESC)
+  // 1. EVENTOS, EDIÇÃO INLINE, DRAG-AND-DROP E ATALHOS DE TECLADO
   // =========================================================================
 
   #bindEvents() {
@@ -276,8 +370,16 @@ export class AdminController {
     this.#newVehicleBtn?.addEventListener('click', () => this.#openVehicleModal(null));
     this.#refreshBtn?.addEventListener('click', () => this.#loadInventory({ notify: true }));
 
-    // Ações delegadas na tabela (Editar / Excluir)
+    // Ações delegadas na tabela (Editar modal, Excluir e Setas de Ordem)
     this.#tableBodyEl?.addEventListener('click', (event) => {
+      const moveBtn = event.target.closest('[data-move-vehicle-dir]');
+      if (moveBtn) {
+        const id = moveBtn.getAttribute('data-move-vehicle-id');
+        const dir = moveBtn.getAttribute('data-move-vehicle-dir');
+        this.#handleMoveVehicleOrder(id, dir);
+        return;
+      }
+
       const editBtn = event.target.closest('[data-edit-vehicle-id]');
       if (editBtn) {
         const id = editBtn.getAttribute('data-edit-vehicle-id');
@@ -293,7 +395,13 @@ export class AdminController {
       }
     });
 
-    // Clique direto no alerta de carro sem foto já abre o modal para subir a foto
+    // Edição direta inline na tabela (Ano, KM, Valor e Status)
+    this.#bindInlineEditingEvents();
+
+    // Arrastar e soltar (Drag-and-Drop) da coluna de Ordem no Showroom
+    this.#bindDragAndDropEvents();
+
+    // Clique direto no alerta de carro sem foto já abre o modal de edição
     this.#alertsListEl?.addEventListener('click', (event) => {
       const btn = event.target.closest('[data-alert-vehicle-id]');
       if (!btn) return;
@@ -302,15 +410,19 @@ export class AdminController {
       if (vehicle) this.#openVehicleModal(vehicle);
     });
 
-    // Modal de edição/cadastro e upload de foto
+    // Modal de edição/cadastro
     this.#vehicleForm?.addEventListener('submit', (event) => this.#handleVehicleFormSubmit(event));
-    this.#photoUploadBtn?.addEventListener('click', () => this.#photoFileInput?.click());
-    this.#photoFileInput?.addEventListener('change', (event) => this.#handlePhotoFileSelected(event));
-    this.#photoClearBtn?.addEventListener('click', () => this.#clearPhotoField());
 
-    const imageUrlInput = document.getElementById('vf-image-url');
-    imageUrlInput?.addEventListener('input', (event) => {
-      this.#renderPhotoPreview(event.target.value);
+    // Eventos dos dois slots de upload (Exterior e Interior)
+    Object.entries(this.#photoControls).forEach(([variant, ctrl]) => {
+      ctrl.uploadBtn?.addEventListener('click', () => ctrl.fileInput?.click());
+      ctrl.fileInput?.addEventListener('change', (event) =>
+        this.#handlePhotoFileSelected(event, variant)
+      );
+      ctrl.clearBtn?.addEventListener('click', () => this.#clearPhotoField(variant));
+      ctrl.urlInput?.addEventListener('input', (event) => {
+        this.#renderPhotoPreview(variant, event.target.value);
+      });
     });
 
     document.addEventListener('click', (event) => {
@@ -334,14 +446,339 @@ export class AdminController {
       }
 
       if (event.key === 'Escape') {
+        // Evita fechar o modal se o usuário estiver apenas cancelando um campo inline
+        if (document.activeElement?.matches('[data-inline-field]')) return;
         this.#closeVehicleModal();
         this.#setSidebarOpen(false);
       }
     });
   }
 
+  #bindInlineEditingEvents() {
+    if (!this.#tableBodyEl) return;
+
+    // Ao focar em Ano, KM ou Valor, exibe o número puro e seleciona para edição imediata
+    this.#tableBodyEl.addEventListener('focusin', (event) => {
+      const input = event.target.closest('input[data-inline-field]');
+      if (!input) return;
+
+      const rawValue = input.getAttribute('data-raw-value') ?? '';
+      input.classList.remove('is-invalid');
+      input.dataset.cancelling = 'false';
+      input.value = rawValue;
+
+      window.requestAnimationFrame(() => {
+        input.select();
+      });
+    });
+
+    // Enter confirma e sai do campo; Esc cancela e restaura o valor original
+    this.#tableBodyEl.addEventListener('keydown', (event) => {
+      const input = event.target.closest('input[data-inline-field]');
+      if (!input) return;
+
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        input.blur();
+        return;
+      }
+
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        input.dataset.cancelling = 'true';
+        input.classList.remove('is-invalid');
+        input.value = input.getAttribute('data-formatted-value') ?? '';
+        input.blur();
+      }
+    });
+
+    // Ao sair do campo (blur), valida e salva automaticamente se houver mudança
+    this.#tableBodyEl.addEventListener('focusout', (event) => {
+      const input = event.target.closest('input[data-inline-field]');
+      if (!input) return;
+
+      if (input.dataset.cancelling === 'true') {
+        input.dataset.cancelling = 'false';
+        return;
+      }
+
+      this.#commitInlineInput(input);
+    });
+
+    // Alteração imediata de Status direto na pílula
+    this.#tableBodyEl.addEventListener('change', (event) => {
+      const select = event.target.closest('select[data-inline-field="status"]');
+      if (!select) return;
+
+      this.#commitInlineStatus(select);
+    });
+  }
+
+  #bindDragAndDropEvents() {
+    if (!this.#tableBodyEl) return;
+
+    // Arma o arraste somente ao segurar a alça da coluna Ordem (sem atrapalhar os inputs)
+    this.#tableBodyEl.addEventListener('pointerdown', (event) => {
+      const handle = event.target.closest('[data-drag-handle]');
+      if (!handle) return;
+      const row = handle.closest('tr[data-row-vehicle-id]');
+      if (row) row.draggable = true;
+    });
+
+    const disarmAllRows = () => {
+      this.#tableBodyEl?.querySelectorAll('tr[draggable="true"]').forEach((row) => {
+        row.draggable = false;
+      });
+    };
+
+    window.addEventListener('pointerup', disarmAllRows);
+
+    this.#tableBodyEl.addEventListener('dragstart', (event) => {
+      const row = event.target.closest('tr[data-row-vehicle-id]');
+      if (!row || !row.draggable) {
+        event.preventDefault();
+        return;
+      }
+
+      const vehicleId = row.getAttribute('data-row-vehicle-id');
+      this.#draggedVehicleId = vehicleId;
+      this.#dragOverVehicleId = null;
+      row.classList.add('is-dragging');
+
+      if (event.dataTransfer) {
+        event.dataTransfer.effectAllowed = 'move';
+        event.dataTransfer.setData('text/plain', vehicleId);
+      }
+    });
+
+    this.#tableBodyEl.addEventListener('dragover', (event) => {
+      if (!this.#draggedVehicleId) return;
+
+      const targetRow = event.target.closest('tr[data-row-vehicle-id]');
+      if (!targetRow) return;
+
+      event.preventDefault();
+      if (event.dataTransfer) {
+        event.dataTransfer.dropEffect = 'move';
+      }
+
+      const targetId = targetRow.getAttribute('data-row-vehicle-id');
+      if (!targetId || targetId === this.#draggedVehicleId) {
+        this.#clearDragOverIndicators();
+        return;
+      }
+
+      const rect = targetRow.getBoundingClientRect();
+      const midpoint = rect.top + rect.height / 2;
+      const position = event.clientY < midpoint ? 'before' : 'after';
+
+      if (this.#dragOverVehicleId !== targetId || this.#dropPosition !== position) {
+        this.#clearDragOverIndicators();
+        this.#dragOverVehicleId = targetId;
+        this.#dropPosition = position;
+        targetRow.classList.add(
+          position === 'before' ? 'is-drag-over-top' : 'is-drag-over-bottom'
+        );
+      }
+    });
+
+    this.#tableBodyEl.addEventListener('drop', (event) => {
+      if (!this.#draggedVehicleId) return;
+      event.preventDefault();
+
+      const draggedId = this.#draggedVehicleId;
+      const targetId = this.#dragOverVehicleId;
+      const position = this.#dropPosition;
+
+      this.#clearDragState();
+
+      if (targetId && targetId !== draggedId) {
+        this.#applyDragReorder(draggedId, targetId, position);
+      }
+    });
+
+    this.#tableBodyEl.addEventListener('dragend', () => {
+      this.#clearDragState();
+      disarmAllRows();
+    });
+  }
+
+  #clearDragOverIndicators() {
+    this.#tableBodyEl
+      ?.querySelectorAll('.is-drag-over-top, .is-drag-over-bottom')
+      .forEach((row) => {
+        row.classList.remove('is-drag-over-top', 'is-drag-over-bottom');
+      });
+  }
+
+  #clearDragState() {
+    this.#clearDragOverIndicators();
+    this.#tableBodyEl?.querySelectorAll('.is-dragging').forEach((row) => {
+      row.classList.remove('is-dragging');
+      row.draggable = false;
+    });
+    this.#draggedVehicleId = null;
+    this.#dragOverVehicleId = null;
+  }
+
   // =========================================================================
-  // 2. AUTENTICAÇÃO E CICLO DE SESSÃO
+  // 2. PERSISTÊNCIA DA EDIÇÃO INLINE E DA REORDENAÇÃO NO SHOWROOM
+  // =========================================================================
+
+  async #commitInlineInput(input) {
+    const vehicleId = input.getAttribute('data-inline-vehicle-id');
+    const field = input.getAttribute('data-inline-field');
+    const vehicle = this.#repository.getById(vehicleId);
+    if (!vehicle || !field) return;
+
+    const parsed = parseDigits(input.value);
+    const originalFormatted = input.getAttribute('data-formatted-value') ?? '';
+    const originalRaw = Number(input.getAttribute('data-raw-value') ?? 0);
+
+    // Validação estrita por tipo de campo
+    if (field === 'year' && (!Number.isInteger(parsed) || parsed < 2000 || parsed > 2035)) {
+      input.classList.add('is-invalid');
+      input.value = originalFormatted;
+      this.#showToast('Ano inválido. Informe um valor entre 2000 e 2035.', 'error');
+      return;
+    }
+
+    if ((field === 'km' || field === 'price') && (!Number.isFinite(parsed) || parsed < 0)) {
+      input.classList.add('is-invalid');
+      input.value = originalFormatted;
+      this.#showToast('Informe um número válido maior ou igual a zero.', 'error');
+      return;
+    }
+
+    // Se o valor não mudou, apenas restaura a formatação bonita
+    if (parsed === originalRaw) {
+      input.value = originalFormatted;
+      return;
+    }
+
+    input.disabled = true;
+
+    try {
+      await this.#repository.update(
+        vehicleId,
+        { [field]: parsed },
+        { demo: this.#isDemoMode }
+      );
+
+      this.#vehicles = [...this.#repository.cachedVehicles];
+      this.#renderAllDashboardViews();
+      this.#flashSavedRow(vehicleId);
+
+      const fieldLabels = { year: 'Ano', km: 'Quilometragem', price: 'Valor' };
+      const demoTag = this.#isDemoMode ? ' (Modo Demonstração)' : '';
+      this.#showToast(
+        `${fieldLabels[field] || 'Campo'} de ${vehicle.title} atualizado${demoTag}.`,
+        'success'
+      );
+    } catch (error) {
+      input.value = originalFormatted;
+      this.#showToast(error?.message || 'Não foi possível salvar a alteração.', 'error');
+    } finally {
+      input.disabled = false;
+    }
+  }
+
+  async #commitInlineStatus(select) {
+    const vehicleId = select.getAttribute('data-inline-vehicle-id');
+    const vehicle = this.#repository.getById(vehicleId);
+    if (!vehicle) return;
+
+    const nextStatus = select.value;
+    if (nextStatus === vehicle.status) return;
+
+    select.disabled = true;
+
+    try {
+      await this.#repository.update(
+        vehicleId,
+        { status: nextStatus },
+        { demo: this.#isDemoMode }
+      );
+
+      this.#vehicles = [...this.#repository.cachedVehicles];
+      this.#renderAllDashboardViews();
+      this.#flashSavedRow(vehicleId);
+
+      const statusLabel =
+        STATUS_OPTIONS.find((opt) => opt.value === nextStatus)?.label || nextStatus;
+      const demoTag = this.#isDemoMode ? ' (Modo Demonstração)' : '';
+      this.#showToast(`${vehicle.title} marcado como ${statusLabel}${demoTag}.`, 'success');
+    } catch (error) {
+      select.value = vehicle.status;
+      this.#showToast(error?.message || 'Erro ao atualizar status.', 'error');
+    } finally {
+      select.disabled = false;
+    }
+  }
+
+  async #applyDragReorder(draggedId, targetId, position) {
+    const orderedIds = this.#vehicles.map((v) => v.id);
+    const fromIndex = orderedIds.indexOf(draggedId);
+    if (fromIndex === -1) return;
+
+    orderedIds.splice(fromIndex, 1);
+    const targetIndex = orderedIds.indexOf(targetId);
+    if (targetIndex === -1) return;
+
+    const insertIndex = position === 'before' ? targetIndex : targetIndex + 1;
+    orderedIds.splice(insertIndex, 0, draggedId);
+
+    await this.#persistOrder(orderedIds, draggedId);
+  }
+
+  async #handleMoveVehicleOrder(vehicleId, direction) {
+    const filtered = this.#getFilteredVehicles();
+    const visibleIndex = filtered.findIndex((v) => v.id === vehicleId);
+    if (visibleIndex === -1) return;
+
+    const neighborIndex = direction === 'up' ? visibleIndex - 1 : visibleIndex + 1;
+    const neighbor = filtered[neighborIndex];
+    if (!neighbor) return;
+
+    await this.#applyDragReorder(
+      vehicleId,
+      neighbor.id,
+      direction === 'up' ? 'before' : 'after'
+    );
+  }
+
+  async #persistOrder(orderedIds, movedVehicleId) {
+    try {
+      await this.#repository.reorder(orderedIds, { demo: this.#isDemoMode });
+      this.#vehicles = [...this.#repository.cachedVehicles];
+      this.#renderTable();
+      this.#flashSavedRow(movedVehicleId);
+
+      const moved = this.#repository.getById(movedVehicleId);
+      const demoTag = this.#isDemoMode ? ' (Modo Demonstração)' : '';
+      this.#showToast(
+        `Ordem atualizada: ${moved?.title || 'Veículo'} agora na posição #${moved?.displayOrder || ''}${demoTag}.`,
+        'success'
+      );
+    } catch (error) {
+      this.#vehicles = [...this.#repository.cachedVehicles];
+      this.#renderTable();
+      this.#showToast(error?.message || 'Não foi possível salvar a nova ordem.', 'error');
+    }
+  }
+
+  #flashSavedRow(vehicleId) {
+    if (!this.#tableBodyEl || !vehicleId) return;
+    const row = this.#tableBodyEl.querySelector(`tr[data-row-vehicle-id="${CSS.escape(vehicleId)}"]`);
+    if (!row) return;
+
+    row.classList.remove('is-row-saved');
+    void row.offsetWidth; // reinicia a animação de confirmação
+    row.classList.add('is-row-saved');
+  }
+
+  // =========================================================================
+  // 3. AUTENTICAÇÃO E CICLO DE SESSÃO
   // =========================================================================
 
   #showAuthScreen() {
@@ -386,7 +823,7 @@ export class AdminController {
     const session = this.#supabaseClient.getSession();
     if (this.#userEmailEl) {
       this.#userEmailEl.textContent = demo
-        ? 'Modo Visualização (Local)'
+        ? 'Modo Demonstração (Interativo)'
         : session?.user?.email || 'Administrador Matelli';
     }
 
@@ -411,7 +848,7 @@ export class AdminController {
   }
 
   // =========================================================================
-  // 3. SAÚDE DO SUPABASE, CARGA DE ESTOQUE, KPIs, DONUT E ALERTAS
+  // 4. SAÚDE DO SUPABASE, CARGA DE ESTOQUE, KPIs, DONUT E ALERTAS
   // =========================================================================
 
   async #checkSystemHealth() {
@@ -467,12 +904,18 @@ export class AdminController {
       this.#kpiAvailableMeta.textContent = `${pct}% do estoque pronto para venda`;
     }
 
-    if (this.#kpiPendingValue) this.#kpiPendingValue.textContent = String(stats.missingPhotoCount);
+    const totalPendingVisual = stats.missingPhotoCount + (stats.missingInteriorCount || 0);
+    if (this.#kpiPendingValue) this.#kpiPendingValue.textContent = String(totalPendingVisual);
     if (this.#kpiPendingMeta) {
-      this.#kpiPendingMeta.textContent =
-        stats.missingPhotoCount === 0
-          ? 'Todas as unidades com foto real'
-          : 'Unidades aguardando foto real';
+      if (totalPendingVisual === 0) {
+        this.#kpiPendingMeta.textContent = 'Todas as unidades com exterior e interior';
+      } else if (stats.missingPhotoCount > 0 && stats.missingInteriorCount > 0) {
+        this.#kpiPendingMeta.textContent = `${stats.missingPhotoCount} sem exterior • ${stats.missingInteriorCount} sem interior`;
+      } else if (stats.missingPhotoCount > 0) {
+        this.#kpiPendingMeta.textContent = `${stats.missingPhotoCount} unidade(s) aguardando fotos`;
+      } else {
+        this.#kpiPendingMeta.textContent = `${stats.missingInteriorCount} unidade(s) sem foto interna`;
+      }
     }
   }
 
@@ -489,7 +932,6 @@ export class AdminController {
 
     const svgFrag = document.createDocumentFragment();
 
-    // Trilho base do donut
     const track = document.createElementNS(SVG_NS, 'circle');
     track.setAttribute('cx', '76');
     track.setAttribute('cy', '76');
@@ -521,7 +963,6 @@ export class AdminController {
 
     this.#donutSvg.replaceChildren(svgFrag);
 
-    // Legenda segura do donut
     const legendFrag = document.createDocumentFragment();
     stats.distribution.forEach((slice) => {
       const row = document.createElement('div');
@@ -550,10 +991,10 @@ export class AdminController {
   #renderAlerts() {
     if (!this.#alertsListEl) return;
 
-    const withoutPhoto = this.#vehicles.filter((v) => !v.hasPhoto);
+    const pendingVehicles = this.#vehicles.filter((v) => !v.hasPhoto || !v.hasInteriorPhoto);
     const fragment = document.createDocumentFragment();
 
-    if (withoutPhoto.length === 0) {
+    if (pendingVehicles.length === 0) {
       const okRow = document.createElement('div');
       okRow.className = 'alert-row alert-row--ok';
 
@@ -563,7 +1004,7 @@ export class AdminController {
 
       const sub = document.createElement('span');
       sub.className = 'alert-row__sub';
-      sub.textContent = 'Todos os veículos cadastrados possuem foto carregada.';
+      sub.textContent = 'Todos os veículos possuem foto exterior e interior carregadas.';
       textWrap.appendChild(sub);
 
       okRow.appendChild(textWrap);
@@ -572,7 +1013,7 @@ export class AdminController {
       return;
     }
 
-    withoutPhoto.forEach((vehicle) => {
+    pendingVehicles.forEach((vehicle) => {
       const row = document.createElement('div');
       row.className = 'alert-row alert-row--warn';
 
@@ -582,14 +1023,16 @@ export class AdminController {
 
       const sub = document.createElement('span');
       sub.className = 'alert-row__sub';
-      sub.textContent = 'Sem foto oficial — usando placeholder SVG no site';
+      sub.textContent = !vehicle.hasPhoto
+        ? 'Sem foto exterior — exibindo silhueta SVG no site'
+        : 'Possui exterior • falta foto do interior';
       textWrap.appendChild(sub);
 
       const actionBtn = document.createElement('button');
       actionBtn.type = 'button';
       actionBtn.className = 'btn btn--secondary btn--sm';
       actionBtn.setAttribute('data-alert-vehicle-id', vehicle.id);
-      actionBtn.textContent = 'Subir foto';
+      actionBtn.textContent = !vehicle.hasPhoto ? 'Subir fotos' : 'Subir interior';
 
       row.append(textWrap, actionBtn);
       fragment.appendChild(row);
@@ -604,7 +1047,7 @@ export class AdminController {
       disponivel: stats.available,
       reservado: stats.reserved,
       vendido: stats.sold,
-      'sem-foto': stats.missingPhotoCount,
+      'sem-foto': stats.missingPhotoCount + (stats.missingInteriorCount || 0),
     };
 
     document.querySelectorAll('[data-filter-badge]').forEach((badge) => {
@@ -616,7 +1059,7 @@ export class AdminController {
   }
 
   // =========================================================================
-  // 4. FILTRAGEM E TABELA DE ESTOQUE
+  // 5. FILTRAGEM E TABELA DE ESTOQUE (COM ORDEM ARRASTÁVEL E EDIÇÃO INLINE)
   // =========================================================================
 
   #setActiveFilter(filterKey) {
@@ -632,7 +1075,9 @@ export class AdminController {
 
   #getFilteredVehicles() {
     return this.#vehicles.filter((vehicle) => {
-      if (this.#activeFilter === 'sem-foto' && vehicle.hasPhoto) return false;
+      if (this.#activeFilter === 'sem-foto' && vehicle.hasPhoto && vehicle.hasInteriorPhoto) {
+        return false;
+      }
       if (
         ['disponivel', 'reservado', 'vendido'].includes(this.#activeFilter) &&
         vehicle.status !== this.#activeFilter
@@ -641,6 +1086,95 @@ export class AdminController {
       }
       return vehicle.matchesSearch(this.#searchQuery);
     });
+  }
+
+  #buildInlineTextCell({ vehicle, field, rawValue, formattedValue, modifierClass, ariaLabel }) {
+    const td = document.createElement('td');
+
+    const wrap = document.createElement('div');
+    wrap.className = 'inline-edit-wrap';
+
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.inputMode = 'numeric';
+    input.className = `inline-edit-input ${modifierClass}`;
+    input.value = formattedValue;
+    input.title = 'Clique para editar • Enter para salvar • Esc para cancelar';
+    input.setAttribute('aria-label', ariaLabel);
+    input.setAttribute('data-inline-vehicle-id', vehicle.id);
+    input.setAttribute('data-inline-field', field);
+    input.setAttribute('data-raw-value', String(rawValue));
+    input.setAttribute('data-formatted-value', formattedValue);
+
+    wrap.append(input, buildPencilIcon());
+    td.appendChild(wrap);
+    return td;
+  }
+
+  #buildOrderCell(vehicle, visibleIndex, totalVisible) {
+    const td = document.createElement('td');
+    td.className = 'table-order-cell';
+
+    const box = document.createElement('div');
+    box.className = 'order-drag-box';
+    box.setAttribute('data-drag-handle', 'true');
+    box.title = 'Arraste para mudar a posição no showroom';
+
+    const posPill = document.createElement('span');
+    posPill.className = 'order-position-pill';
+    posPill.textContent = `#${String(vehicle.displayOrder).padStart(2, '0')}`;
+
+    const arrowsWrap = document.createElement('div');
+    arrowsWrap.className = 'order-quick-arrows';
+
+    const upBtn = document.createElement('button');
+    upBtn.type = 'button';
+    upBtn.className = 'order-arrow-btn';
+    upBtn.disabled = visibleIndex === 0;
+    upBtn.setAttribute('data-move-vehicle-id', vehicle.id);
+    upBtn.setAttribute('data-move-vehicle-dir', 'up');
+    upBtn.setAttribute('aria-label', `Subir ${vehicle.title} na ordem do showroom`);
+    upBtn.appendChild(buildArrowIcon('up'));
+
+    const downBtn = document.createElement('button');
+    downBtn.type = 'button';
+    downBtn.className = 'order-arrow-btn';
+    downBtn.disabled = visibleIndex === totalVisible - 1;
+    downBtn.setAttribute('data-move-vehicle-id', vehicle.id);
+    downBtn.setAttribute('data-move-vehicle-dir', 'down');
+    downBtn.setAttribute('aria-label', `Descer ${vehicle.title} na ordem do showroom`);
+    downBtn.appendChild(buildArrowIcon('down'));
+
+    arrowsWrap.append(upBtn, downBtn);
+    box.append(buildDragGripIcon(), posPill, arrowsWrap);
+    td.appendChild(box);
+    return td;
+  }
+
+  #buildStatusCell(vehicle) {
+    const td = document.createElement('td');
+
+    const wrap = document.createElement('div');
+    wrap.className = 'inline-status-wrap';
+
+    const select = document.createElement('select');
+    select.className = `inline-status-select is-${vehicle.status}`;
+    select.title = 'Clique para alterar o status imediatamente';
+    select.setAttribute('aria-label', `Alterar status de ${vehicle.title}`);
+    select.setAttribute('data-inline-vehicle-id', vehicle.id);
+    select.setAttribute('data-inline-field', 'status');
+
+    STATUS_OPTIONS.forEach(({ value, label }) => {
+      const option = document.createElement('option');
+      option.value = value;
+      option.textContent = label;
+      if (value === vehicle.status) option.selected = true;
+      select.appendChild(option);
+    });
+
+    wrap.append(select, buildChevronDownIcon());
+    td.appendChild(wrap);
+    return td;
   }
 
   #renderTable() {
@@ -656,7 +1190,7 @@ export class AdminController {
     if (filtered.length === 0) {
       const tr = document.createElement('tr');
       const td = document.createElement('td');
-      td.colSpan = 6;
+      td.colSpan = 7;
       td.style.textAlign = 'center';
       td.style.padding = '36px 16px';
       td.style.color = 'var(--text-muted)';
@@ -668,10 +1202,15 @@ export class AdminController {
 
     const fragment = document.createDocumentFragment();
 
-    filtered.forEach((vehicle) => {
+    filtered.forEach((vehicle, index) => {
       const tr = document.createElement('tr');
+      tr.setAttribute('data-row-vehicle-id', vehicle.id);
+      tr.draggable = false;
 
-      // Coluna 1: Foto + Título + Versão
+      // Coluna 1: Ordem no Showroom (alça drag-and-drop + setas rápidas)
+      const tdOrder = this.#buildOrderCell(vehicle, index, filtered.length);
+
+      // Coluna 2: Miniatura + Título + Versão + Status de galeria
       const tdVehicle = document.createElement('td');
       const cellWrap = document.createElement('div');
       cellWrap.className = 'table-vehicle-cell';
@@ -698,37 +1237,55 @@ export class AdminController {
       titleEl.className = 'table-vehicle-title';
       titleEl.textContent = vehicle.title;
 
+      const photoTag =
+        vehicle.hasPhoto && vehicle.hasInteriorPhoto
+          ? 'Ext. + Int.'
+          : vehicle.hasPhoto
+            ? 'Só Exterior'
+            : 'Sem foto';
+
       const subEl = document.createElement('span');
       subEl.className = 'table-vehicle-sub';
-      subEl.textContent = `${vehicle.version || vehicle.bodyTypeLabel} • ${vehicle.powertrainLabel}`;
+      subEl.textContent = `${vehicle.version || vehicle.bodyTypeLabel} • ${vehicle.powertrainLabel} • ${photoTag}`;
 
       info.append(titleEl, subEl);
       cellWrap.append(thumb, info);
       tdVehicle.appendChild(cellWrap);
 
-      // Coluna 2: Ano
-      const tdYear = document.createElement('td');
-      tdYear.className = 'table-mono';
-      tdYear.textContent = String(vehicle.year);
+      // Coluna 3: Ano (editável ao passar o mouse)
+      const tdYear = this.#buildInlineTextCell({
+        vehicle,
+        field: 'year',
+        rawValue: vehicle.year,
+        formattedValue: String(vehicle.year),
+        modifierClass: 'inline-edit-input--year',
+        ariaLabel: `Editar ano de ${vehicle.title}`,
+      });
 
-      // Coluna 3: Quilometragem
-      const tdKm = document.createElement('td');
-      tdKm.className = 'table-mono';
-      tdKm.textContent = vehicle.formattedKm;
+      // Coluna 4: Quilometragem (editável ao passar o mouse)
+      const tdKm = this.#buildInlineTextCell({
+        vehicle,
+        field: 'km',
+        rawValue: vehicle.km,
+        formattedValue: vehicle.formattedKm,
+        modifierClass: 'inline-edit-input--km',
+        ariaLabel: `Editar quilometragem de ${vehicle.title}`,
+      });
 
-      // Coluna 4: Valor
-      const tdPrice = document.createElement('td');
-      tdPrice.className = 'table-price';
-      tdPrice.textContent = vehicle.formattedPrice;
+      // Coluna 5: Valor (editável ao passar o mouse)
+      const tdPrice = this.#buildInlineTextCell({
+        vehicle,
+        field: 'price',
+        rawValue: vehicle.price,
+        formattedValue: vehicle.formattedPrice,
+        modifierClass: 'inline-edit-input--price',
+        ariaLabel: `Editar valor de ${vehicle.title}`,
+      });
 
-      // Coluna 5: Status
-      const tdStatus = document.createElement('td');
-      const statusBadge = document.createElement('span');
-      statusBadge.className = `badge ${STATUS_BADGE_CLASS[vehicle.status] || 'badge--available'}`;
-      statusBadge.textContent = vehicle.statusLabel;
-      tdStatus.appendChild(statusBadge);
+      // Coluna 6: Status (seletor rápido em pílula)
+      const tdStatus = this.#buildStatusCell(vehicle);
 
-      // Coluna 6: Ações
+      // Coluna 7: Ações completas
       const tdActions = document.createElement('td');
       const actionsWrap = document.createElement('div');
       actionsWrap.className = 'table-actions';
@@ -748,7 +1305,7 @@ export class AdminController {
       actionsWrap.append(editBtn, deleteBtn);
       tdActions.appendChild(actionsWrap);
 
-      tr.append(tdVehicle, tdYear, tdKm, tdPrice, tdStatus, tdActions);
+      tr.append(tdOrder, tdVehicle, tdYear, tdKm, tdPrice, tdStatus, tdActions);
       fragment.appendChild(tr);
     });
 
@@ -756,7 +1313,7 @@ export class AdminController {
   }
 
   // =========================================================================
-  // 5. MODAL DE CADASTRO / EDIÇÃO + UPLOAD DE FOTO NO SUPABASE STORAGE
+  // 6. MODAL DE CADASTRO / EDIÇÃO + UPLOAD DUPLO (EXTERIOR E INTERIOR)
   // =========================================================================
 
   #openVehicleModal(vehicle = null) {
@@ -764,7 +1321,8 @@ export class AdminController {
 
     this.#editingVehicleId = vehicle ? vehicle.id : null;
     this.#setFormError('');
-    this.#setPhotoStatus('');
+    this.#setPhotoStatus('exterior', '');
+    this.#setPhotoStatus('interior', '');
 
     if (this.#modalTitleEl) {
       this.#modalTitleEl.textContent = vehicle
@@ -786,11 +1344,20 @@ export class AdminController {
     this.#setFieldValue('vf-color', vehicle?.color || 'Sob Consulta');
     this.#setFieldValue('vf-interior', vehicle?.interior || 'Acabamento premium');
     this.#setFieldValue('vf-display-order', vehicle?.displayOrder ?? this.#vehicles.length + 1);
-    this.#setFieldValue('vf-highlights', vehicle ? vehicle.highlights.join('\n') : 'Padrão Signature Matelli');
-    this.#setFieldValue('vf-image-url', vehicle?.imageUrl || '');
+    this.#setFieldValue(
+      'vf-highlights',
+      vehicle ? vehicle.highlights.join('\n') : 'Padrão Signature Matelli'
+    );
 
-    if (this.#photoFileInput) this.#photoFileInput.value = '';
-    this.#renderPhotoPreview(vehicle?.imageUrl || '');
+    this.#setFieldValue('vf-image-url', vehicle?.imageUrl || '');
+    this.#setFieldValue('vf-interior-image-url', vehicle?.interiorImageUrl || '');
+
+    Object.values(this.#photoControls).forEach((ctrl) => {
+      if (ctrl.fileInput) ctrl.fileInput.value = '';
+    });
+
+    this.#renderPhotoPreview('exterior', vehicle?.imageUrl || '');
+    this.#renderPhotoPreview('interior', vehicle?.interiorImageUrl || '');
 
     this.#modalShell.classList.add('is-open');
     this.#modalShell.setAttribute('aria-hidden', 'false');
@@ -817,8 +1384,9 @@ export class AdminController {
     return el ? String(el.value ?? '').trim() : '';
   }
 
-  #renderPhotoPreview(rawUrl) {
-    if (!this.#photoPreviewEl) return;
+  #renderPhotoPreview(variant, rawUrl) {
+    const ctrl = this.#photoControls[variant];
+    if (!ctrl?.previewEl) return;
 
     const cleanUrl = String(rawUrl ?? '').trim();
     const isValidPreviewUrl =
@@ -827,58 +1395,68 @@ export class AdminController {
 
     if (!isValidPreviewUrl) {
       const span = document.createElement('span');
-      span.textContent = 'Sem foto cadastrada';
-      this.#photoPreviewEl.replaceChildren(span);
+      span.textContent = ctrl.emptyText;
+      ctrl.previewEl.replaceChildren(span);
       return;
     }
 
     const img = document.createElement('img');
     img.src = cleanUrl;
-    img.alt = 'Pré-visualização do veículo';
+    img.alt = `Pré-visualização — ${ctrl.label}`;
     img.addEventListener('error', () => {
       const span = document.createElement('span');
       span.textContent = 'URL de imagem indisponível';
-      this.#photoPreviewEl.replaceChildren(span);
+      ctrl.previewEl.replaceChildren(span);
     });
 
-    this.#photoPreviewEl.replaceChildren(img);
+    ctrl.previewEl.replaceChildren(img);
   }
 
-  #clearPhotoField() {
-    this.#setFieldValue('vf-image-url', '');
-    if (this.#photoFileInput) this.#photoFileInput.value = '';
-    this.#renderPhotoPreview('');
-    this.#setPhotoStatus('Foto removida do formulário. Clique em Salvar para confirmar.');
+  #clearPhotoField(variant) {
+    const ctrl = this.#photoControls[variant];
+    if (!ctrl) return;
+
+    this.#setFieldValue(ctrl.urlInputId, '');
+    if (ctrl.fileInput) ctrl.fileInput.value = '';
+    this.#renderPhotoPreview(variant, '');
+    this.#setPhotoStatus(variant, `${ctrl.label} removida. Clique em Salvar para confirmar.`);
   }
 
-  async #handlePhotoFileSelected(event) {
+  async #handlePhotoFileSelected(event, variant) {
+    const ctrl = this.#photoControls[variant];
     const file = event.target?.files?.[0];
-    if (!file || this.#isUploading) return;
+    if (!ctrl || !file || this.#uploadingVariant) return;
 
     if (this.#isDemoMode || !this.#supabaseClient.isConfigured()) {
-      this.#setPhotoStatus('Conecte o Supabase em site.config.js para enviar fotos ao Storage.');
+      this.#setPhotoStatus(
+        variant,
+        'Conecte o Supabase em site.config.js para enviar arquivos ao Storage (no modo demo você pode colar URLs abaixo).'
+      );
       return;
     }
 
     const slugSeed = this.#getFieldValue('vf-title') || this.#getFieldValue('vf-model') || 'veiculo';
 
-    this.#isUploading = true;
-    if (this.#photoUploadBtn) this.#photoUploadBtn.disabled = true;
-    this.#setPhotoStatus('Enviando imagem otimizada para o Supabase Storage...');
+    this.#uploadingVariant = variant;
+    if (ctrl.uploadBtn) ctrl.uploadBtn.disabled = true;
+    this.#setPhotoStatus(variant, `Enviando ${ctrl.label.toLowerCase()} para o Supabase Storage...`);
 
     try {
-      const publicUrl = await this.#repository.uploadPhoto(file, slugSeed);
-      this.#setFieldValue('vf-image-url', publicUrl);
-      this.#renderPhotoPreview(publicUrl);
-      this.#setPhotoStatus('Foto enviada com sucesso! Clique em Salvar Alterações para publicar.');
-      this.#showToast('Foto enviada ao Supabase Storage.', 'success');
+      const publicUrl = await this.#repository.uploadPhoto(file, slugSeed, variant);
+      this.#setFieldValue(ctrl.urlInputId, publicUrl);
+      this.#renderPhotoPreview(variant, publicUrl);
+      this.#setPhotoStatus(
+        variant,
+        `${ctrl.label} enviada! Clique em Salvar Alterações para publicar.`
+      );
+      this.#showToast(`${ctrl.label} enviada ao Supabase Storage.`, 'success');
     } catch (error) {
-      this.#setPhotoStatus(error?.message || 'Erro ao enviar foto.');
+      this.#setPhotoStatus(variant, error?.message || `Erro ao enviar ${ctrl.label.toLowerCase()}.`);
       this.#showToast(error?.message || 'Erro no upload da foto.', 'error');
     } finally {
-      this.#isUploading = false;
-      if (this.#photoUploadBtn) this.#photoUploadBtn.disabled = false;
-      if (this.#photoFileInput) this.#photoFileInput.value = '';
+      this.#uploadingVariant = null;
+      if (ctrl.uploadBtn) ctrl.uploadBtn.disabled = false;
+      if (ctrl.fileInput) ctrl.fileInput.value = '';
     }
   }
 
@@ -887,11 +1465,6 @@ export class AdminController {
     if (this.#isSaving) return;
 
     this.#setFormError('');
-
-    if (this.#isDemoMode || !this.#supabaseClient.isConfigured()) {
-      this.#setFormError('Conecte URL e ANON_KEY do Supabase em src/config/site.config.js para salvar no banco.');
-      return;
-    }
 
     const title = this.#getFieldValue('vf-title');
     const year = Number.parseInt(this.#getFieldValue('vf-year'), 10);
@@ -936,6 +1509,7 @@ export class AdminController {
       display_order: Number.parseInt(this.#getFieldValue('vf-display-order'), 10) || 10,
       highlights: parseHighlightsTextarea(this.#getFieldValue('vf-highlights')),
       image_url: this.#getFieldValue('vf-image-url') || null,
+      interior_image_url: this.#getFieldValue('vf-interior-image-url') || null,
     };
 
     this.#isSaving = true;
@@ -944,18 +1518,28 @@ export class AdminController {
       this.#formSubmitBtn.textContent = 'Salvando...';
     }
 
+    const demoTag = this.#isDemoMode ? ' (Modo Demonstração)' : '';
+
     try {
+      let targetId = this.#editingVehicleId;
+
       if (this.#editingVehicleId) {
-        await this.#repository.update(this.#editingVehicleId, payload);
-        this.#showToast('Veículo atualizado no site com sucesso!', 'success');
+        await this.#repository.update(this.#editingVehicleId, payload, {
+          demo: this.#isDemoMode,
+        });
+        this.#showToast(`Veículo atualizado com sucesso${demoTag}!`, 'success');
       } else {
-        await this.#repository.create(payload);
-        this.#showToast('Novo veículo publicado no estoque!', 'success');
+        const created = await this.#repository.create(payload, {
+          demo: this.#isDemoMode,
+        });
+        targetId = created.id;
+        this.#showToast(`Novo veículo adicionado ao estoque${demoTag}!`, 'success');
       }
 
       this.#vehicles = [...this.#repository.cachedVehicles];
       this.#renderAllDashboardViews();
       this.#closeVehicleModal();
+      if (targetId) this.#flashSavedRow(targetId);
     } catch (error) {
       this.#setFormError(error?.message || 'Erro ao salvar no Supabase.');
       this.#showToast(error?.message || 'Falha ao salvar veículo.', 'error');
@@ -972,28 +1556,25 @@ export class AdminController {
     const vehicle = this.#repository.getById(vehicleId);
     if (!vehicle) return;
 
-    if (this.#isDemoMode || !this.#supabaseClient.isConfigured()) {
-      this.#showToast('Conecte o Supabase em site.config.js para remover veículos.', 'info');
-      return;
-    }
-
     const confirmed = window.confirm(
       `Deseja excluir permanentemente "${vehicle.title} (${vehicle.year})" do estoque?`
     );
     if (!confirmed) return;
 
+    const demoTag = this.#isDemoMode ? ' (Modo Demonstração)' : '';
+
     try {
-      await this.#repository.remove(vehicleId);
+      await this.#repository.remove(vehicleId, { demo: this.#isDemoMode });
       this.#vehicles = [...this.#repository.cachedVehicles];
       this.#renderAllDashboardViews();
-      this.#showToast('Veículo removido do estoque.', 'info');
+      this.#showToast(`Veículo removido do estoque${demoTag}.`, 'info');
     } catch (error) {
       this.#showToast(error?.message || 'Erro ao excluir veículo.', 'error');
     }
   }
 
   // =========================================================================
-  // 6. HELPERS DE UI (SIDEBAR MOBILE, ERROS E TOASTS)
+  // 7. HELPERS DE UI (SIDEBAR MOBILE, ERROS E TOASTS)
   // =========================================================================
 
   #setSidebarOpen(isOpen) {
@@ -1008,9 +1589,10 @@ export class AdminController {
     this.#formErrorEl.hidden = !message;
   }
 
-  #setPhotoStatus(message) {
-    if (!this.#photoStatusEl) return;
-    this.#photoStatusEl.textContent = message;
+  #setPhotoStatus(variant, message) {
+    const ctrl = this.#photoControls[variant];
+    if (!ctrl?.statusEl) return;
+    ctrl.statusEl.textContent = message;
   }
 
   #showToast(message, variant = 'info') {

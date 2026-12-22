@@ -1,16 +1,16 @@
 /**
  * Repositório de Infraestrutura: VehicleRepository
  * Camada: Infrastructure (orquestra leitura/escrita no Supabase com fallback resiliente).
- * Responsabilidade: converter registros externos em entidades imutáveis `Vehicle`,
- * calcular KPIs do painel administrativo e centralizar dados institucionais de apoio.
+ * Responsabilidade: converter registros externos em entidades imutáveis `Vehicle`
+ * (com galeria exterior/interior), suportar edição rápida inline, reordenação por
+ * drag-and-drop, calcular KPIs do /admin.html e fornecer dados institucionais.
  */
 
 import { Vehicle } from '../../domain/entities/Vehicle.js';
 
 /**
- * Fallback local exato dos 8 veículos do estoque atual.
- * Garante que o site funcione perfeitamente mesmo antes de conectar o Supabase
- * ou em caso de instabilidade temporária de rede.
+ * Fallback local completo dos 10 veículos do estoque atual, todos com
+ * galeria Exterior + Interior mapeada em `assets/img/veiculos/<pasta>/`.
  */
 const FALLBACK_VEHICLES = Object.freeze([
   {
@@ -27,11 +27,33 @@ const FALLBACK_VEHICLES = Object.freeze([
     body_type: 'suv',
     powertrain: 'hibrido-t8',
     is_other_brand: false,
-    color: 'Sob Consulta',
-    interior: 'Acabamento Ultra Escandinavo',
-    image_url: 'assets/img/xc60-azul.jpg',
+    color: 'Azul Denim',
+    interior: 'Interior Claro Escandinavo',
+    image_url: 'assets/img/veiculos/xc60-azul/exterior.jpg',
+    interior_image_url: 'assets/img/veiculos/xc60-azul/interior.jpeg',
     highlights: ['Híbrido Plug-in T8 • 462 cv', '19.000 km originais', 'Padrão Signature Matelli'],
     display_order: 1,
+  },
+  {
+    id: 'local-xc60-t8-hybrid-2021',
+    slug: 'volvo-xc60-t8-hybrid-2021',
+    title: 'Volvo XC60 T8 Hybrid',
+    brand: 'Volvo',
+    model: 'XC60',
+    version: 'T8 Plug-in AWD',
+    year: 2021,
+    km: 68000,
+    price: 189000,
+    status: 'disponivel',
+    body_type: 'suv',
+    powertrain: 'hibrido-t8',
+    is_other_brand: false,
+    color: 'Cinza Osmium',
+    interior: 'Couro Claro Blond',
+    image_url: 'assets/img/veiculos/xc60-cinza/exterior.jpeg',
+    interior_image_url: 'assets/img/veiculos/xc60-cinza/interior.jpeg',
+    highlights: ['Híbrido Plug-in T8 • 407 cv', '68.000 km • Interior Claro', 'Padrão Signature Matelli'],
+    display_order: 2,
   },
   {
     id: 'local-ex30-ultra-2024',
@@ -47,11 +69,12 @@ const FALLBACK_VEHICLES = Object.freeze([
     body_type: 'suv',
     powertrain: 'eletrico',
     is_other_brand: false,
-    color: 'Sob Consulta',
-    interior: 'Minimalismo Nórdico Ultra',
-    image_url: null,
+    color: 'Branco Crystal',
+    interior: 'Interior Claro Minimalista Nórdico',
+    image_url: 'assets/img/veiculos/ex30-branco/exterior.jpeg',
+    interior_image_url: 'assets/img/veiculos/ex30-branco/interior.jpeg',
     highlights: ['100% Elétrico • 272 cv', 'Apenas 7.000 km', 'Padrão Signature Matelli'],
-    display_order: 2,
+    display_order: 3,
   },
   {
     id: 'local-s60-2020-t8-polestar',
@@ -67,11 +90,33 @@ const FALLBACK_VEHICLES = Object.freeze([
     body_type: 'perua-sedan',
     powertrain: 'hibrido-t8',
     is_other_brand: false,
-    color: 'Branco',
-    interior: 'Esportivo Polestar • Pinças Brembo Douradas',
-    image_url: 'assets/img/s60-polestar.jpg',
+    color: 'Branco Crystal',
+    interior: 'Esportivo Preto • Cintos Amarelos Polestar',
+    image_url: 'assets/img/veiculos/s60-polestar/exterior.jpg',
+    interior_image_url: 'assets/img/veiculos/s60-polestar/interior.jpeg',
     highlights: ['Híbrido Plug-in T8 • 407 cv', 'Suspensão Öhlins + Freios Brembo', 'Padrão Signature Matelli'],
-    display_order: 3,
+    display_order: 4,
+  },
+  {
+    id: 'local-s60-2020-t5-preta',
+    slug: 'volvo-s60-2020-t5-blond',
+    title: 'Volvo S60 T5 Inscription',
+    brand: 'Volvo',
+    model: 'S60',
+    version: 'T5 Turbo • Revisões Concessionária',
+    year: 2020,
+    km: 117000,
+    price: 149000,
+    status: 'disponivel',
+    body_type: 'perua-sedan',
+    powertrain: 'combustao',
+    is_other_brand: false,
+    color: 'Preto Onyx',
+    interior: 'Couro Claro Blond',
+    image_url: 'assets/img/veiculos/s60-preta/exterior.jpeg',
+    interior_image_url: 'assets/img/veiculos/s60-preta/interior.jpeg',
+    highlights: ['Todas as revisões em concessionária', 'Interior Claro Blond', 'Padrão Signature Matelli'],
+    display_order: 5,
   },
   {
     id: 'local-xc90-2019-t8',
@@ -87,11 +132,12 @@ const FALLBACK_VEHICLES = Object.freeze([
     body_type: 'suv',
     powertrain: 'hibrido-t8',
     is_other_brand: false,
-    color: 'Sob Consulta',
-    interior: '7 Lugares em Couro Premium',
-    image_url: null,
+    color: 'Cinza Osmium',
+    interior: '7 Lugares • Couro Preto Charcoal',
+    image_url: 'assets/img/veiculos/xc90-cinza/exterior.jpeg',
+    interior_image_url: 'assets/img/veiculos/xc90-cinza/interior.jpeg',
     highlights: ['Híbrido Plug-in T8 • 407 cv', '7 Lugares reais', 'Histórico e revisão documentados'],
-    display_order: 4,
+    display_order: 6,
   },
   {
     id: 'local-xc90-2020-t6',
@@ -107,11 +153,12 @@ const FALLBACK_VEHICLES = Object.freeze([
     body_type: 'suv',
     powertrain: 'combustao',
     is_other_brand: false,
-    color: 'Sob Consulta',
-    interior: '7 Lugares em Couro Premium',
-    image_url: null,
+    color: 'Preto Onyx',
+    interior: '7 Lugares • Couro Preto Charcoal',
+    image_url: 'assets/img/veiculos/xc90-preta/exterior.jpeg',
+    interior_image_url: 'assets/img/veiculos/xc90-preta/interior.jpeg',
     highlights: ['2.0 Turbo + Supercharger • 320 cv', 'Tração integral AWD', 'Inspeção preventiva completa'],
-    display_order: 5,
+    display_order: 7,
   },
   {
     id: 'local-v60-2020-t5-67k',
@@ -127,11 +174,12 @@ const FALLBACK_VEHICLES = Object.freeze([
     body_type: 'perua-sedan',
     powertrain: 'combustao',
     is_other_brand: false,
-    color: 'Sob Consulta',
-    interior: 'Acabamento Sueco Premium',
-    image_url: 'assets/img/v60-branca.jpg',
-    highlights: ['Motor 2.0 Turbo • 254 cv', '67.000 km originais', 'Padrão Signature Matelli'],
-    display_order: 6,
+    color: 'Branco',
+    interior: 'Couro Âmbar Terracota',
+    image_url: 'assets/img/veiculos/v60-branca/exterior.jpg',
+    interior_image_url: 'assets/img/veiculos/v60-branca/interior.jpeg',
+    highlights: ['Motor 2.0 Turbo • 254 cv', '67.000 km • Interior Âmbar', 'Padrão Signature Matelli'],
+    display_order: 8,
   },
   {
     id: 'local-v60-2020-t5-99k',
@@ -147,11 +195,12 @@ const FALLBACK_VEHICLES = Object.freeze([
     body_type: 'perua-sedan',
     powertrain: 'combustao',
     is_other_brand: false,
-    color: 'Sob Consulta',
-    interior: 'Acabamento Sueco Premium',
-    image_url: 'assets/img/v60-cinza.jpg',
-    highlights: ['Motor 2.0 Turbo • 254 cv', '99.000 km • Revisão completa', 'Padrão Signature Matelli'],
-    display_order: 7,
+    color: 'Cinza Osmium',
+    interior: 'Couro Charcoal Preto',
+    image_url: 'assets/img/veiculos/v60-cinza/exterior.jpg',
+    interior_image_url: 'assets/img/veiculos/v60-cinza/interior.jpeg',
+    highlights: ['Motor 2.0 Turbo • 254 cv', '99.000 km • Interior Preto', 'Padrão Signature Matelli'],
+    display_order: 9,
   },
   {
     id: 'local-mini-jcw-clubman-2020',
@@ -167,11 +216,12 @@ const FALLBACK_VEHICLES = Object.freeze([
     body_type: 'outras-marcas',
     powertrain: 'combustao',
     is_other_brand: true,
-    color: 'Sob Consulta',
-    interior: 'Esportivo John Cooper Works',
-    image_url: null,
+    color: 'Cinza Moonwalk',
+    interior: 'Esportivo Preto John Cooper Works',
+    image_url: 'assets/img/veiculos/mini-jcw-cinza/exterior.jpeg',
+    interior_image_url: 'assets/img/veiculos/mini-jcw-cinza/interior.jpeg',
     highlights: ['2.0 Turbo • 306 cv ALL4', 'Curadoria Outras Marcas', 'Padrão Signature Matelli'],
-    display_order: 8,
+    display_order: 10,
   },
 ]);
 
@@ -181,11 +231,11 @@ const FALLBACK_VEHICLES = Object.freeze([
 const COMPARATOR_MODELS = Object.freeze({
   xc60: Object.freeze({
     id: 'xc60',
-    name: 'Volvo XC60 T8 Ultra',
+    name: 'Volvo XC60 T8 (Ultra / Hybrid)',
     category: 'SUV Médio Híbrido Plug-in',
     trunk: '468 litros',
-    power: '462 cv • 0–100 km/h em 4,8 s',
-    efficiency: 'Até 78 km no modo 100% elétrico (Extended Range)',
+    power: '407 cv a 462 cv • 0–100 km/h em 4,8 s (Ultra)',
+    efficiency: 'Modo 100% elétrico diário + autonomia rodoviária a combustão',
     familyProfile: 'Casais e famílias que buscam equilíbrio entre cidade e estrada',
     technicalNote:
       'Verifique sempre a saúde da bateria de alta tensão, o histórico de trocas de fluidos e a integridade da suspensão.',
@@ -214,14 +264,14 @@ const COMPARATOR_MODELS = Object.freeze({
   }),
   s60: Object.freeze({
     id: 's60',
-    name: 'Volvo S60 T8 Polestar',
-    category: 'Sedan Esportivo Híbrido Plug-in',
-    trunk: '390 litros',
-    power: '407 cv • 0–100 km/h em 4,4 s',
-    efficiency: 'Modo elétrico diário com performance de pista na estrada',
-    familyProfile: 'Entusiastas que exigem dinâmica esportiva sem abrir mão da segurança Volvo',
+    name: 'Volvo S60 (T8 Polestar / T5)',
+    category: 'Sedan Esportivo / Executivo',
+    trunk: '390 litros (T8) / 442 litros (T5)',
+    power: '407 cv (Polestar) ou 254 cv (T5)',
+    efficiency: 'Performance híbrida no Polestar ou mecânica turbo previsível no T5',
+    familyProfile: 'Quem busca dinâmica de sedan escandinavo com segurança referência',
     technicalNote:
-      'Confira regulagem dos amortecedores Öhlins, desgaste dos discos/pastilhas Brembo e estado das rodas forjadas.',
+      'No Polestar confira amortecedores Öhlins e freios Brembo; no T5 priorize histórico completo de revisões e fluido de câmbio.',
   }),
   v60: Object.freeze({
     id: 'v60',
@@ -238,7 +288,6 @@ const COMPARATOR_MODELS = Object.freeze({
 
 /**
  * Guia do Comprador & Perguntas Frequentes (SEO + AEO).
- * Corrigido para o Brasil (sem motorização B5) e destacando entrega nacional + Padrão Signature Matelli.
  */
 const BUYER_FAQS = Object.freeze([
   Object.freeze({
@@ -362,16 +411,27 @@ export class VehicleRepository {
         );
 
         if (Array.isArray(rows) && rows.length > 0) {
-          this.#cache = Object.freeze(rows.map((row) => Vehicle.fromRecord(row)));
+          this.#cache = Object.freeze(
+            rows
+              .map((row) => Vehicle.fromRecord(row))
+              .sort((a, b) => a.displayOrder - b.displayOrder)
+          );
           this.#source = 'supabase';
           return this.#cache;
         }
       } catch (error) {
-        console.warn('[VehicleRepository] Falha ao ler Supabase; ativando fallback local:', error?.message);
+        console.warn(
+          '[VehicleRepository] Falha ao ler Supabase; ativando fallback local:',
+          error?.message
+        );
       }
     }
 
-    this.#cache = Object.freeze(FALLBACK_VEHICLES.map((item) => Vehicle.fromRecord(item)));
+    this.#cache = Object.freeze(
+      FALLBACK_VEHICLES.map((item) => Vehicle.fromRecord(item)).sort(
+        (a, b) => a.displayOrder - b.displayOrder
+      )
+    );
     this.#source = 'fallback';
     return this.#cache;
   }
@@ -381,17 +441,24 @@ export class VehicleRepository {
   }
 
   /**
-   * Cria um novo veículo no Supabase (requer sessão admin autenticada).
+   * Cria um novo veículo no Supabase (ou em memória no modo demonstração).
    */
-  async create(rawData) {
-    if (!this.#client || !this.#client.isConfigured()) {
-      throw new Error('Configure o Supabase em src/config/site.config.js para cadastrar veículos.');
-    }
-
+  async create(rawData, { demo = false } = {}) {
     const entity = Vehicle.fromRecord({
       ...rawData,
+      id: demo ? `demo-${Date.now()}` : rawData.id,
       slug: rawData.slug || Vehicle.createSlug(rawData.title, rawData.year, rawData.km),
     });
+
+    if (demo || !this.#client || !this.#client.isConfigured()) {
+      if (!demo) {
+        throw new Error('Configure o Supabase em src/config/site.config.js para cadastrar veículos.');
+      }
+      this.#cache = Object.freeze(
+        [...this.#cache, entity].sort((a, b) => a.displayOrder - b.displayOrder)
+      );
+      return entity;
+    }
 
     const inserted = await this.#client.insert(this.#tableName, entity.toPersistencePayload());
     const createdVehicle = Vehicle.fromRecord(inserted);
@@ -400,20 +467,32 @@ export class VehicleRepository {
   }
 
   /**
-   * Atualiza preço, km, título, status, foto ou detalhes técnicos no Supabase.
+   * Atualiza preço, km, ano, título, status, fotos ou ordem no Supabase (ou em memória no modo demo).
    */
-  async update(id, rawData) {
-    if (!this.#client || !this.#client.isConfigured()) {
-      throw new Error('Configure o Supabase em src/config/site.config.js para salvar alterações.');
+  async update(id, rawData, { demo = false } = {}) {
+    const existing = this.getById(id);
+    if (!existing) {
+      throw new Error('Veículo não encontrado no catálogo.');
     }
 
-    const existing = this.getById(id);
     const merged = Vehicle.fromRecord({
-      ...(existing ? existing.toPersistencePayload() : {}),
+      ...existing.toPersistencePayload(),
       ...rawData,
-      id,
-      slug: rawData.slug || existing?.slug || Vehicle.createSlug(rawData.title, rawData.year, rawData.km),
+      id: existing.id,
+      slug: rawData.slug || existing.slug || Vehicle.createSlug(rawData.title, rawData.year, rawData.km),
     });
+
+    if (demo || !this.#client || !this.#client.isConfigured()) {
+      if (!demo) {
+        throw new Error('Configure o Supabase em src/config/site.config.js para salvar alterações.');
+      }
+      this.#cache = Object.freeze(
+        this.#cache
+          .map((item) => (item.id === existing.id ? merged : item))
+          .sort((a, b) => a.displayOrder - b.displayOrder)
+      );
+      return merged;
+    }
 
     const updated = await this.#client.update(this.#tableName, id, merged.toPersistencePayload());
     const updatedVehicle = Vehicle.fromRecord(updated);
@@ -422,11 +501,95 @@ export class VehicleRepository {
   }
 
   /**
-   * Remove um veículo do Supabase (requer sessão admin autenticada).
+   * Reordena os veículos do showroom conforme a lista de IDs após arrastar e soltar.
+   * Persiste apenas os itens cuja posição realmente mudou (economia de requisições).
    */
-  async remove(id) {
-    if (!this.#client || !this.#client.isConfigured()) {
-      throw new Error('Configure o Supabase em src/config/site.config.js para remover veículos.');
+  async reorder(orderedIds, { demo = false } = {}) {
+    if (!Array.isArray(orderedIds) || orderedIds.length === 0) {
+      return this.#cache;
+    }
+
+    const byId = new Map(this.#cache.map((vehicle) => [vehicle.id, vehicle]));
+    const nextList = [];
+    const changedItems = [];
+
+    orderedIds.forEach((id) => {
+      const current = byId.get(id);
+      if (!current) return;
+
+      const nextOrder = nextList.length + 1;
+      const updated =
+        current.displayOrder === nextOrder
+          ? current
+          : Vehicle.fromRecord({
+              ...current.toPersistencePayload(),
+              id: current.id,
+              display_order: nextOrder,
+            });
+
+      if (current.displayOrder !== nextOrder) {
+        changedItems.push(updated);
+      }
+
+      nextList.push(updated);
+      byId.delete(id);
+    });
+
+    // Preserva qualquer unidade fora da lista filtrada no fim da fila
+    byId.forEach((remaining) => {
+      const nextOrder = nextList.length + 1;
+      const updated =
+        remaining.displayOrder === nextOrder
+          ? remaining
+          : Vehicle.fromRecord({
+              ...remaining.toPersistencePayload(),
+              id: remaining.id,
+              display_order: nextOrder,
+            });
+      if (remaining.displayOrder !== nextOrder) {
+        changedItems.push(updated);
+      }
+      nextList.push(updated);
+    });
+
+    if (changedItems.length === 0) {
+      return this.#cache;
+    }
+
+    // Atualização otimista imediata na memória para manter a UI instantânea
+    const previousCache = this.#cache;
+    this.#cache = Object.freeze(nextList);
+
+    if (demo || !this.#client || !this.#client.isConfigured()) {
+      return this.#cache;
+    }
+
+    try {
+      await Promise.all(
+        changedItems.map((vehicle) =>
+          this.#client.update(this.#tableName, vehicle.id, {
+            display_order: vehicle.displayOrder,
+          })
+        )
+      );
+      return this.#cache;
+    } catch (error) {
+      // Rollback seguro caso a gravação no banco falhe
+      this.#cache = previousCache;
+      throw error;
+    }
+  }
+
+  /**
+   * Remove um veículo do Supabase (ou da memória no modo demonstração).
+   */
+  async remove(id, { demo = false } = {}) {
+    if (demo || !this.#client || !this.#client.isConfigured()) {
+      if (!demo) {
+        throw new Error('Configure o Supabase em src/config/site.config.js para remover veículos.');
+      }
+      this.#cache = Object.freeze(this.#cache.filter((item) => item.id !== id));
+      return true;
     }
 
     await this.#client.remove(this.#tableName, id);
@@ -435,13 +598,14 @@ export class VehicleRepository {
   }
 
   /**
-   * Envia foto para o Supabase Storage e retorna a URL pública pronta para salvar no veículo.
+   * Envia foto (exterior ou interior) para o Supabase Storage e retorna a URL pública.
    */
-  async uploadPhoto(file, slug) {
+  async uploadPhoto(file, slug, variant = 'exterior') {
     if (!this.#client || !this.#client.isConfigured()) {
       throw new Error('Configure o Supabase para fazer upload de fotos.');
     }
-    return this.#client.uploadVehiclePhoto(file, slug);
+    const safeVariant = variant === 'interior' ? 'interior' : 'exterior';
+    return this.#client.uploadVehiclePhoto(file, `${slug}-${safeVariant}`);
   }
 
   /**
@@ -455,6 +619,7 @@ export class VehicleRepository {
     const reserved = list.filter((v) => v.status === 'reservado').length;
     const sold = list.filter((v) => v.status === 'vendido').length;
     const missingPhotos = list.filter((v) => !v.hasPhoto);
+    const missingInteriorCount = list.filter((v) => v.hasPhoto && !v.hasInteriorPhoto).length;
 
     const totalAvailableValue = list
       .filter((v) => v.status !== 'vendido')
@@ -493,6 +658,7 @@ export class VehicleRepository {
       reserved,
       sold,
       missingPhotoCount: missingPhotos.length,
+      missingInteriorCount,
       missingPhotoTitles: Object.freeze(missingPhotos.map((v) => `${v.title} (${v.year})`)),
       totalAvailableValue,
       distribution,

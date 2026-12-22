@@ -1,8 +1,8 @@
 /**
  * Entidade de Domínio: Vehicle
  * Camada: Domain (pura — zero dependência de DOM, window ou banco de dados).
- * Responsabilidade: encapsular estado imutável, regras de filtro, busca,
- * formatação e sanitização de cada unidade do estoque.
+ * Responsabilidade: encapsular estado imutável, galeria Exterior/Interior,
+ * regras de filtro, busca, formatação e sanitização de cada unidade do estoque.
  */
 
 const ALLOWED_STATUS = Object.freeze(['disponivel', 'reservado', 'vendido']);
@@ -86,7 +86,8 @@ function buildDefaultRaioXPoints({ title, powertrainLabel, color, interior, kmFo
       y: 26,
       tag: 'PROCEDÊNCIA',
       title: 'Histórico & Laudo Cautelar',
-      summary: 'Laudo cautelar 100% aprovado, verificação estrutural completa e transparência total de procedência antes da entrega.',
+      summary:
+        'Laudo cautelar 100% aprovado, verificação estrutural completa e transparência total de procedência antes da entrega.',
     }),
     Object.freeze({
       id: 3,
@@ -102,7 +103,8 @@ function buildDefaultRaioXPoints({ title, powertrainLabel, color, interior, kmFo
       y: 72,
       tag: 'SIGNATURE MATELLI',
       title: 'Padrão Signature Matelli',
-      summary: 'Ceramic coating, PPF em quinas, conchas e soleiras, pinças pintadas, chassi e suspensão revisados com parafusos pintados e envernizados.',
+      summary:
+        'Ceramic coating, PPF em quinas, conchas e soleiras, pinças pintadas, chassi e suspensão revisados com parafusos pintados e envernizados.',
     }),
   ]);
 }
@@ -124,6 +126,7 @@ export class Vehicle {
   #color;
   #interior;
   #imageUrl;
+  #interiorImageUrl;
   #highlights;
   #raioxPoints;
   #displayOrder;
@@ -170,27 +173,28 @@ export class Vehicle {
     const kmFormatted = `${KM_FORMATTER.format(km)} km`;
     const powertrainLabel = POWERTRAIN_LABELS[powertrain];
 
-    const customPoints = Array.isArray(props.raioxPoints) && props.raioxPoints.length > 0
-      ? Object.freeze(
-          props.raioxPoints.map((pt, index) =>
-            Object.freeze({
-              id: Number(pt.id) || index + 1,
-              x: Math.min(92, Math.max(8, Number(pt.x) || 50)),
-              y: Math.min(88, Math.max(12, Number(pt.y) || 50)),
-              tag: String(pt.tag ?? 'INSPEÇÃO').trim(),
-              title: String(pt.title ?? `Ponto ${index + 1}`).trim(),
-              summary: String(pt.summary ?? '').trim(),
-            })
+    const customPoints =
+      Array.isArray(props.raioxPoints) && props.raioxPoints.length > 0
+        ? Object.freeze(
+            props.raioxPoints.map((pt, index) =>
+              Object.freeze({
+                id: Number(pt.id) || index + 1,
+                x: Math.min(92, Math.max(8, Number(pt.x) || 50)),
+                y: Math.min(88, Math.max(12, Number(pt.y) || 50)),
+                tag: String(pt.tag ?? 'INSPEÇÃO').trim(),
+                title: String(pt.title ?? `Ponto ${index + 1}`).trim(),
+                summary: String(pt.summary ?? '').trim(),
+              })
+            )
           )
-        )
-      : buildDefaultRaioXPoints({
-          title,
-          powertrainLabel,
-          color,
-          interior,
-          kmFormatted,
-          year,
-        });
+        : buildDefaultRaioXPoints({
+            title,
+            powertrainLabel,
+            color,
+            interior,
+            kmFormatted,
+            year,
+          });
 
     this.#id = String(props.id ?? props.slug ?? crypto.randomUUID());
     this.#slug = String(props.slug ?? Vehicle.createSlug(title, year, km));
@@ -208,6 +212,7 @@ export class Vehicle {
     this.#color = color;
     this.#interior = interior;
     this.#imageUrl = sanitizeImageUrl(props.imageUrl);
+    this.#interiorImageUrl = sanitizeImageUrl(props.interiorImageUrl);
     this.#highlights = highlights;
     this.#raioxPoints = customPoints;
     this.#displayOrder = Number.parseInt(props.displayOrder ?? 99, 10) || 99;
@@ -240,6 +245,7 @@ export class Vehicle {
       color: record.color,
       interior: record.interior,
       imageUrl: record.image_url ?? record.imageUrl,
+      interiorImageUrl: record.interior_image_url ?? record.interiorImageUrl,
       highlights: record.highlights,
       raioxPoints: record.raiox_points ?? record.raioxPoints,
       displayOrder: record.display_order ?? record.displayOrder,
@@ -271,6 +277,7 @@ export class Vehicle {
   get color() { return this.#color; }
   get interior() { return this.#interior; }
   get imageUrl() { return this.#imageUrl; }
+  get interiorImageUrl() { return this.#interiorImageUrl; }
   get highlights() { return this.#highlights; }
   get raioxPoints() { return this.#raioxPoints; }
   get displayOrder() { return this.#displayOrder; }
@@ -279,6 +286,21 @@ export class Vehicle {
   // --- Getters Computados (UI & Dashboard Admin) ---
   get hasPhoto() {
     return Boolean(this.#imageUrl);
+  }
+
+  get hasInteriorPhoto() {
+    return Boolean(this.#interiorImageUrl);
+  }
+
+  get galleryPhotos() {
+    const list = [];
+    if (this.#imageUrl) {
+      list.push(Object.freeze({ key: 'exterior', label: 'Exterior', url: this.#imageUrl }));
+    }
+    if (this.#interiorImageUrl) {
+      list.push(Object.freeze({ key: 'interior', label: 'Interior', url: this.#interiorImageUrl }));
+    }
+    return Object.freeze(list);
   }
 
   get isAvailable() {
@@ -339,7 +361,7 @@ export class Vehicle {
     if (!term) return true;
 
     const haystack = normalizeText(
-      `${this.#title} ${this.#brand} ${this.#model} ${this.#version} ${this.#year} ${this.#color} ${this.powertrainLabel} ${this.statusLabel}`
+      `${this.#title} ${this.#brand} ${this.#model} ${this.#version} ${this.#year} ${this.#color} ${this.#interior} ${this.powertrainLabel} ${this.statusLabel}`
     );
     return haystack.includes(term);
   }
@@ -364,6 +386,7 @@ export class Vehicle {
       color: this.#color,
       interior: this.#interior,
       image_url: this.#imageUrl,
+      interior_image_url: this.#interiorImageUrl,
       highlights: [...this.#highlights],
       display_order: this.#displayOrder,
     };
