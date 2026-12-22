@@ -42,7 +42,7 @@
   height: 100%;
   object-fit: cover;
   object-position: center 54%;
-  opacity: 0.68;
+  opacity: 0.80;
   filter: contrast(1.06) saturate(0.96);
   transition: opacity var(--duration-base) ease, filter var(--duration-base) ease;
 }
