@@ -5,39 +5,59 @@
   "url": "https://matelli-motors.pages.dev/",
   "entries": [
     {
-      "id": "estoque",
-      "title": "Estoque Atualizado",
+      "identifier": "matelli-estoque",
+      "displayName": "Estoque Atualizado Matelli Motors",
       "description": "Catálogo de seminovos Volvo e curadoria Signature Matelli.",
       "url": "https://matelli-motors.pages.dev/#estoque",
-      "type": "catalog"
+      "type": "text/html",
+      "representativeQueries": [
+        "seminovos Volvo disponíveis na Matelli Motors",
+        "comprar Volvo XC60 V60 S60 Ribeirão Preto"
+      ]
     },
     {
-      "id": "raiox",
-      "title": "Raio-X Interativo",
+      "identifier": "matelli-raiox",
+      "displayName": "Raio-X Interativo Matelli",
       "description": "Inspeção técnica em 4 pontos por veículo.",
       "url": "https://matelli-motors.pages.dev/#raiox",
-      "type": "inspection"
+      "type": "text/html",
+      "representativeQueries": [
+        "inspeção mecânica e laudo cautelar Volvo",
+        "raio-x técnico veículos Matelli Motors"
+      ]
     },
     {
-      "id": "concierge",
-      "title": "Concierge Volvo",
-      "description": "Quiz rápido para indicar o Volvo ideal.",
+      "identifier": "matelli-concierge",
+      "displayName": "Concierge Volvo Matelli Motors",
+      "description": "Quiz rápido para indicar o Volvo ideal para a sua rotina.",
       "url": "https://matelli-motors.pages.dev/#concierge",
-      "type": "tool"
+      "type": "text/html",
+      "representativeQueries": [
+        "qual Volvo escolher para minha rotina",
+        "concierge seminovos Volvo sob encomenda"
+      ]
     },
     {
-      "id": "comparador",
-      "title": "Comparador de Modelos",
+      "identifier": "matelli-comparador",
+      "displayName": "Comparador de Modelos Volvo",
       "description": "Comparação técnica lado a lado entre modelos Volvo.",
       "url": "https://matelli-motors.pages.dev/#comparador",
-      "type": "tool"
+      "type": "text/html",
+      "representativeQueries": [
+        "comparar modelos Volvo T5 T6 T8",
+        "diferença entre Volvo XC60 XC90 V60 S60"
+      ]
     },
     {
-      "id": "faq",
-      "title": "Guia do Comprador (FAQ)",
+      "identifier": "matelli-faq",
+      "displayName": "Guia do Comprador Volvo (FAQ)",
       "description": "Dúvidas sobre motorizações T5, T6, D5, T8 e entregas nacionais.",
       "url": "https://matelli-motors.pages.dev/#faq",
-      "type": "faq"
+      "type": "text/html",
+      "representativeQueries": [
+        "entrega de Volvo para todo o Brasil",
+        "o que inclui o Padrão Signature Matelli"
+      ]
     }
   ]
 }
