@@ -1,38 +1,43 @@
 {
-  "version": "1.0",
+  "specVersion": "1.0",
   "name": "Matelli Motors",
   "description": "Loja física especializada em seminovos Volvo em Ribeirão Preto/SP, com Padrão Signature Matelli e envio segurado para todo o Brasil.",
   "url": "https://matelli-motors.pages.dev/",
-  "documentation": "https://matelli-motors.pages.dev/llms.txt",
-  "contact": {
-    "phone": "+55-16-99656-9900",
-    "address": "Rua São Sebastião, 1766 - Centro, Ribeirão Preto/SP, 14020-023"
-  },
-  "resources": [
+  "entries": [
     {
-      "name": "Catálogo de Estoque",
-      "type": "catalog",
-      "url": "https://matelli-motors.pages.dev/#estoque"
+      "id": "estoque",
+      "title": "Estoque Atualizado",
+      "description": "Catálogo de seminovos Volvo e curadoria Signature Matelli.",
+      "url": "https://matelli-motors.pages.dev/#estoque",
+      "type": "catalog"
     },
     {
-      "name": "Raio-X Interativo",
-      "type": "inspection",
-      "url": "https://matelli-motors.pages.dev/#raiox"
+      "id": "raiox",
+      "title": "Raio-X Interativo",
+      "description": "Inspeção técnica em 4 pontos por veículo.",
+      "url": "https://matelli-motors.pages.dev/#raiox",
+      "type": "inspection"
     },
     {
-      "name": "Concierge Volvo",
-      "type": "tool",
-      "url": "https://matelli-motors.pages.dev/#concierge"
+      "id": "concierge",
+      "title": "Concierge Volvo",
+      "description": "Quiz rápido para indicar o Volvo ideal.",
+      "url": "https://matelli-motors.pages.dev/#concierge",
+      "type": "tool"
     },
     {
-      "name": "Comparador de Modelos",
-      "type": "tool",
-      "url": "https://matelli-motors.pages.dev/#comparador"
+      "id": "comparador",
+      "title": "Comparador de Modelos",
+      "description": "Comparação técnica lado a lado entre modelos Volvo.",
+      "url": "https://matelli-motors.pages.dev/#comparador",
+      "type": "tool"
     },
     {
-      "name": "Guia do Comprador (FAQ)",
-      "type": "faq",
-      "url": "https://matelli-motors.pages.dev/#faq"
+      "id": "faq",
+      "title": "Guia do Comprador (FAQ)",
+      "description": "Dúvidas sobre motorizações T5, T6, D5, T8 e entregas nacionais.",
+      "url": "https://matelli-motors.pages.dev/#faq",
+      "type": "faq"
     }
   ]
 }
