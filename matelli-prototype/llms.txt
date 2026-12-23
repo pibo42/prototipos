@@ -1,0 +1,16 @@
+# Matelli Motors
+
+> Loja física especializada em seminovos Volvo em Ribeirão Preto/SP, com Padrão Signature Matelli, inspeção mecânica documentada e envio segurado para todo o Brasil.
+
+## Informações Principais
+- Endereço: Rua São Sebastião, 1766 — Centro, Ribeirão Preto/SP, CEP 14020-023
+- Atendimento: Segunda a Sexta (9h às 18h) | Sábado (9h às 13h)
+- WhatsApp: +55 16 99656-9900
+- Instagram: https://www.instagram.com/matellimotors/
+
+## Seções do Site
+- [Estoque Atualizado](https://matelli-motors.pages.dev/#estoque): Seminovos Volvo (SUVs, Perua/Sedan, Híbridos T8, Elétricos) e curadoria Outras Marcas.
+- [Raio-X Matelli](https://matelli-motors.pages.dev/#raiox): Inspeção interativa em 4 pontos (mecânica, laudo cautelar, cabine e preparação Signature).
+- [Concierge Volvo](https://matelli-motors.pages.dev/#concierge): Quiz rápido para indicação do Volvo ideal.
+- [Comparador Volvo](https://matelli-motors.pages.dev/#comparador): Comparação técnica lado a lado entre modelos.
+- [Perguntas Frequentes](https://matelli-motors.pages.dev/#faq): Guia do comprador sobre entregas nacionais, motorizações T5/T6/D5/T8 e Padrão Signature.
