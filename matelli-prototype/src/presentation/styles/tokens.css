@@ -42,8 +42,8 @@ html[data-theme="dark"] {
   --accent-champagne-soft: rgba(200, 169, 106, 0.14);
   --accent-champagne-border: rgba(200, 169, 106, 0.34);
 
-  --cta-whatsapp: #16A34A;
-  --cta-whatsapp-hover: #15803D;
+  --cta-whatsapp: #15803D;
+  --cta-whatsapp-hover: #166534;
   --cta-instagram-gradient: radial-gradient(
     circle at 30% 107%,
     #FDF497 0%,
