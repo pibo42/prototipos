@@ -395,6 +395,8 @@ export class ShowroomController {
     img.title = 'Clique para ampliar a foto';
     img.loading = 'lazy';
     img.decoding = 'async';
+    img.width = 1200;
+    img.height = 900;
 
     img.addEventListener('error', () => {
       const mediaWrap = img.closest('.vehicle-card__media');

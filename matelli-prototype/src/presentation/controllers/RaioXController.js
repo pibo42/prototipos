@@ -479,6 +479,8 @@ export class RaioXController {
         img.title = 'Clique para ampliar a foto';
         img.loading = 'lazy';
         img.decoding = 'async';
+        img.width = 1200;
+        img.height = 900;
 
         img.addEventListener('error', () => {
           this.#stageCardEl?.querySelector('[data-raiox-zoom]')?.remove();
